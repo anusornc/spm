@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { listApprovedProjects } from "@/lib/actions/projects";
 import { listPopularProjects } from "@/lib/actions/public";
 import type { ProjectSummary } from "@/lib/actions/projects";
+import { SearchProjects } from "./search-projects";
 
 function ProjectList({ projects }: { projects: ProjectSummary[] }) {
   if (projects.length === 0) {
@@ -66,6 +67,10 @@ export default function Home() {
         คลังโครงงานที่เสร็จแล้วของนักศึกษาวิทยาการคอมพิวเตอร์และเทคโนโลยีสารสนเทศ
         สืบค้นและดาวน์โหลดเอกสารได้โดยไม่ต้องสมัครสมาชิก
       </p>
+      <section className="mt-10">
+        <h2 className="text-xl font-semibold">ค้นหาโครงงาน</h2>
+        <SearchProjects />
+      </section>
       <section className="mt-10">
         <h2 className="text-xl font-semibold">โครงงานล่าสุด</h2>
         <Suspense

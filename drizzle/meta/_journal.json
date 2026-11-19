@@ -8,6 +8,13 @@
       "when": 1795095235710,
       "tag": "0000_petite_mantis",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1795098401108,
+      "tag": "0001_projects-fts",
+      "breakpoints": true
     }
   ]
 }
