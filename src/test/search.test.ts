@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { approveProject, rejectProject } from "@/lib/actions/admin";
 import { login, register } from "@/lib/actions/auth";
 import { createProject } from "@/lib/actions/projects";
+import { updateProject } from "@/lib/actions/project-edit";
 import { searchProjects } from "@/lib/actions/search";
 import { ensureAdmin } from "@/lib/auth/seed";
 import { getDb } from "@/lib/db";
@@ -108,5 +109,20 @@ describe("searchProjects — trigger sync", () => {
     const id = await seedApproved();
     getDb().delete(projects).where(eq(projects.id, id)).run();
     expect((await searchProjects({ q: "ระบบจัด" })).map((p) => p.id)).not.toContain(id);
+  });
+
+  it("owner edit → re-approval cycle stays consistent with search visibility (06+07)", async () => {
+    const id = await seedApproved();
+    await login(STUDENT);
+    const result = await updateProject(id, formData({ titleTh: "ชื่อหลังแก้ไขโดยเจ้าของ" }));
+    expect(result.ok).toBe(true);
+
+    // แก้แล้วกลับ pending → ต้องไม่โผล่ในผลค้นของ guest จนกว่าจะอนุมัติใหม่
+    expect((await searchProjects({ q: "ชื่อหลังแก้ไขโดยเจ้าของ" })).map((p) => p.id)).not.toContain(id);
+
+    await login(ADMIN);
+    await approveProject(id);
+    expect((await searchProjects({ q: "ชื่อหลังแก้ไขโดยเจ้าของ" })).map((p) => p.id)).toContain(id);
+    expect((await searchProjects({ q: "ระบบจัดการคลังสินค้า" })).map((p) => p.id)).not.toContain(id);
   });
 });
