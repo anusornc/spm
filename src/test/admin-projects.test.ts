@@ -9,13 +9,12 @@ import {
   getProjectForAdminEdit,
   listAllProjectsForAdmin,
 } from "@/lib/actions/admin-projects";
-import { login, logout, register } from "@/lib/actions/auth";
 import { createProject } from "@/lib/actions/projects";
 import { getProjectDetail } from "@/lib/actions/public";
 import { AuthError } from "@/lib/auth/guards";
-import { ensureAdmin } from "@/lib/auth/seed";
 import { getDb } from "@/lib/db";
 import { files, projectAuthors, projects } from "@/lib/db/schema";
+import { asAdmin, asGuest, asStudent } from "./harness";
 
 const ADMIN = { email: "admin@example.com", password: "adminpass123" };
 const STUDENT = { email: "student@example.com", password: "password123" };
@@ -36,8 +35,7 @@ function formData(overrides: Record<string, string> = {}): FormData {
 }
 
 async function seedProject(): Promise<number> {
-  const registered = await register(STUDENT);
-  if (!registered.ok) expect(await login(STUDENT)).toEqual({ ok: true });
+  await asStudent(STUDENT);
   const created = await createProject(formData());
   expect(created.ok).toBe(true);
   if (!created.ok) throw new Error("setup failed");
@@ -45,8 +43,7 @@ async function seedProject(): Promise<number> {
 }
 
 async function loginAdmin() {
-  await ensureAdmin(ADMIN.email, ADMIN.password);
-  expect(await login(ADMIN)).toEqual({ ok: true });
+  await asAdmin(ADMIN);
 }
 
 describe("listAllProjectsForAdmin / getProjectForAdminEdit", () => {
@@ -66,11 +63,12 @@ describe("listAllProjectsForAdmin / getProjectForAdminEdit", () => {
 
   it("admin can load any project for editing; students and guests cannot", async () => {
     const projectId = await seedProject();
+    await asGuest();
     await expect(getProjectForAdminEdit(projectId)).rejects.toThrow(AuthError);
     await loginAdmin();
     const project = await getProjectForAdminEdit(projectId);
     expect(project.titleTh).toBe("ระบบจัดการคลังสินค้า");
-    await login(STUDENT);
+    await asStudent(STUDENT);
     await expect(getProjectForAdminEdit(projectId)).rejects.toThrow(AuthError);
   });
 
@@ -125,8 +123,9 @@ describe("adminUpdateProject", () => {
 
   it("blocks students and guests without changing anything", async () => {
     const projectId = await seedProject();
+    await asGuest();
     expect((await adminUpdateProject(projectId, formData({ titleTh: "แฮ็ก" }))).ok).toBe(false);
-    await login(STUDENT);
+    await asStudent(STUDENT);
     const result = await adminUpdateProject(projectId, formData({ titleTh: "แฮ็ก" }));
     expect(result).toEqual({ ok: false, errors: ["เฉพาะผู้ดูแลระบบเท่านั้น"] });
     expect(getDb().select().from(projects).where(eq(projects.id, projectId)).get()?.titleTh).toBe(
@@ -159,12 +158,12 @@ describe("adminDeleteProject", () => {
 
   it("blocks students and guests; reports missing project", async () => {
     const projectId = await seedProject();
-    await logout();
+    await asGuest();
     expect(await adminDeleteProject(projectId)).toEqual({
       ok: false,
       error: "กรุณาเข้าสู่ระบบ",
     });
-    await login(STUDENT);
+    await asStudent(STUDENT);
     expect(await adminDeleteProject(projectId)).toEqual({
       ok: false,
       error: "เฉพาะผู้ดูแลระบบเท่านั้น",

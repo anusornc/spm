@@ -5,12 +5,11 @@ import {
   listPendingProjects,
   rejectProject,
 } from "@/lib/actions/admin";
-import { login, logout, register } from "@/lib/actions/auth";
 import { listApprovedProjects, listMyProjects, createProject } from "@/lib/actions/projects";
 import { AuthError } from "@/lib/auth/guards";
-import { ensureAdmin } from "@/lib/auth/seed";
 import { getDb } from "@/lib/db";
 import { projects } from "@/lib/db/schema";
+import { asAdmin, asGuest, asStudent } from "./harness";
 
 const ADMIN = { email: "admin@example.com", password: "adminpass123" };
 const STUDENT = { email: "student@example.com", password: "password123" };
@@ -30,7 +29,7 @@ function baseFormData(): FormData {
 }
 
 async function seedPendingProject(): Promise<number> {
-  await register(STUDENT);
+  await asStudent(STUDENT);
   const result = await createProject(baseFormData());
   expect(result.ok).toBe(true);
   if (!result.ok) throw new Error("setup failed");
@@ -38,8 +37,7 @@ async function seedPendingProject(): Promise<number> {
 }
 
 async function loginAdmin() {
-  await ensureAdmin(ADMIN.email, ADMIN.password);
-  expect(await login(ADMIN)).toEqual({ ok: true });
+  await asAdmin(ADMIN);
 }
 
 describe("listPendingProjects", () => {
@@ -66,8 +64,9 @@ describe("listPendingProjects", () => {
 
   it("rejects students and guests", async () => {
     await seedPendingProject();
+    await asGuest();
     await expect(listPendingProjects()).rejects.toThrow(AuthError);
-    await login(STUDENT);
+    await asStudent(STUDENT);
     await expect(listPendingProjects()).rejects.toThrow(AuthError);
   });
 });
@@ -102,12 +101,12 @@ describe("approveProject", () => {
 
   it("blocks students and guests without changing status", async () => {
     const projectId = await seedPendingProject();
-    await logout();
+    await asGuest();
     expect(await approveProject(projectId)).toEqual({
       ok: false,
       error: "กรุณาเข้าสู่ระบบ",
     });
-    await login(STUDENT);
+    await asStudent(STUDENT);
     expect(await approveProject(projectId)).toEqual({
       ok: false,
       error: "เฉพาะผู้ดูแลระบบเท่านั้น",
@@ -142,7 +141,7 @@ describe("rejectProject", () => {
 
     expect((await listApprovedProjects()).map((p) => p.id)).not.toContain(projectId);
 
-    await login(STUDENT);
+    await asStudent(STUDENT);
     const mine = await listMyProjects();
     expect(mine[0]).toMatchObject({
       status: "rejected",
@@ -152,12 +151,12 @@ describe("rejectProject", () => {
 
   it("blocks students and guests", async () => {
     const projectId = await seedPendingProject();
-    await logout();
+    await asGuest();
     expect(await rejectProject(projectId, "เหตุผล")).toEqual({
       ok: false,
       error: "กรุณาเข้าสู่ระบบ",
     });
-    await login(STUDENT);
+    await asStudent(STUDENT);
     expect(await rejectProject(projectId, "เหตุผล")).toEqual({
       ok: false,
       error: "เฉพาะผู้ดูแลระบบเท่านั้น",

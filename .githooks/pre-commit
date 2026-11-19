@@ -1,0 +1,7 @@
+#!/bin/sh
+# SPM pre-commit guardrail: every commit passes typecheck, tests, lint, text check (~10s).
+set -e
+npm run typecheck
+npm run test
+npm run lint
+npm run check:text

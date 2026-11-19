@@ -51,7 +51,7 @@ export async function loadEditableProject(project: ProjectRow): Promise<Editable
 
 /**
  * โหลดข้อมูลโครงงานสำหรับฟอร์มแก้ไข — เฉพาะเจ้าของเท่านั้น
- * 게스트: throw AuthError("กรุณาเข้าสู่ระบบ"), คนอื่น: throw AuthError(NOT_OWNER)
+ * guest: throw AuthError("กรุณาเข้าสู่ระบบ"), คนอื่น: throw AuthError(NOT_OWNER)
  */
 export async function getProjectForEdit(projectId: number): Promise<EditableProject> {
   const user = await requireUser();

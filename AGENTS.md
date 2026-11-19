@@ -12,6 +12,10 @@ Default vocabulary: the five canonical labels are used as-is. See `docs/agents/t
 
 Single-context layout: `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
+### Next.js 16 patterns
+
+Before adding pages or routes, read `docs/next16-patterns.md` (verified rendering/redirect/auth patterns). Coding standards for review: `CODING_STANDARDS.md`.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

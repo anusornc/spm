@@ -7,7 +7,7 @@ Stack: Next.js (App Router, TypeScript) + Tailwind CSS, SQLite ผ่าน bett
 ## สิ่งที่ต้องมีก่อน (Prerequisites)
 
 - **Node.js 26+** และ npm (ใช้พัฒนาและรันแบบไม่ใช้ Docker)
-- **Docker + Docker Compose** (วิธี deploy ที่แนะนำ — ใช้ container เดียว + volume)
+- **Docker + Docker Compose** (วิธี deploy ที่แนะนำ — ใช้ container เดียว + volume; ต้องเปิด Docker Desktop ให้ daemon รันก่อน `compose up`)
 - native module `better-sqlite3` ถูก build อัตโนมัติตอน `npm ci` (อนุญาต install scripts ไว้ใน `package.json` หัวข้อ `allowScripts` แล้ว ถ้า build ไม่ผ่านต้องติดตั้ง python3/make/g++ เพิ่ม)
 
 ## พัฒนา (Development)
@@ -28,6 +28,8 @@ npm test          # Vitest integration tests (SQLite จริง + uploads temp
 npm run typecheck # tsc --noEmit
 npm run lint      # eslint
 npm run build     # production build
+npm run check:text # สแกนอักษรภาษาอื่น (CJK/เวียดนาม) ปนในข้อความไทย/อังกฤษ
+npm run hooks:install # เปิด pre-commit hook: typecheck+test+lint+check:text รันอัตโนมัติทุก commit (~10s)
 ```
 
 แก้ schema ที่ `src/lib/db/schema.ts` แล้วสร้าง migration ใหม่:
@@ -36,7 +38,11 @@ npm run build     # production build
 npm run db:generate   # drizzle-kit generate → ไฟล์ SQL ใหม่ใน drizzle/
 ```
 
-> หมายเหตุ: ticket 02 (auth) จะเพิ่ม script `seed:admin` สำหรับสร้างบัญชี admin คนแรก — ยังไม่มีในตอนนี้
+สร้างบัญชี admin แรก (idempotent — รันซ้ำไม่สร้างซ้ำ):
+
+```bash
+SEED_ADMIN_EMAIL=you@example.com SEED_ADMIN_PASSWORD='รหัสผ่านยาวๆ' npm run seed:admin
+```
 
 ## Deploy ด้วย Docker Compose (แนะนำ)
 
