@@ -2,7 +2,7 @@ import { connection } from "next/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/guards";
-import { getProjectForEdit, type EditableProject } from "@/lib/actions/project-edit";
+import { getProjectForEdit, updateProject, type EditableProject } from "@/lib/actions/project-edit";
 import { EditForm } from "./edit-form";
 
 export const instant = false;
@@ -50,7 +50,7 @@ export default async function EditProjectPage({
       <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
         {project.titleTh} · สถานะปัจจุบัน: {STATUS_LABEL[project.status]}
       </p>
-      <EditForm project={project} />
+      <EditForm project={project} onSave={updateProject} redirectAfterSave="/dashboard" />
     </main>
   );
 }

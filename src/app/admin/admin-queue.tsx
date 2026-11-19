@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
@@ -7,6 +8,7 @@ import {
   rejectProject,
   type PendingProject,
 } from "@/lib/actions/admin";
+import { DeleteProjectButton } from "./projects/project-actions";
 
 const KIND_LABEL: Record<string, string> = {
   thesis: "Thesis",
@@ -85,6 +87,13 @@ function QueueItem({ project }: { project: PendingProject }) {
         >
           ปฏิเสธ
         </button>
+        <Link
+          href={`/admin/projects/${project.id}/edit`}
+          className="rounded-md border border-zinc-300 px-4 py-1.5 text-sm dark:border-zinc-700"
+        >
+          แก้ไข
+        </Link>
+        <DeleteProjectButton projectId={project.id} />
       </div>
 
       {rejecting && (
@@ -118,10 +127,15 @@ export function AdminQueue({ projects }: { projects: PendingProject[] }) {
     );
   }
   return (
-    <ul className="mt-6 flex flex-col gap-4">
-      {projects.map((project) => (
-        <QueueItem key={project.id} project={project} />
-      ))}
-    </ul>
+    <div className="mt-6">
+      <Link href="/admin/projects" className="text-sm underline">
+        ดูโครงงานทั้งหมด (แก้ไข/ลบทุกสถานะ) →
+      </Link>
+      <ul className="mt-3 flex flex-col gap-4">
+        {projects.map((project) => (
+          <QueueItem key={project.id} project={project} />
+        ))}
+      </ul>
+    </div>
   );
 }

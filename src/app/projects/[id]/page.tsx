@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProjectDetail } from "@/lib/actions/public";
+import { getCurrentUser } from "@/lib/auth/guards";
 
 export const instant = false;
 
@@ -20,11 +21,20 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
   const project = Number.isInteger(projectId) ? await getProjectDetail(projectId) : null;
   if (!project) notFound();
 
+  const viewer = await getCurrentUser();
+
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-16">
-      <Link href="/" className="text-sm underline">
-        ← กลับหน้าแรก
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Link href="/" className="text-sm underline">
+          ← กลับหน้าแรก
+        </Link>
+        {viewer?.role === "admin" && (
+          <Link href={`/admin/projects/${project.id}/edit`} className="text-sm underline">
+            แก้ไข (admin)
+          </Link>
+        )}
+      </div>
       <h1 className="mt-4 text-3xl font-bold tracking-tight">{project.titleTh}</h1>
       {project.titleEn && (
         <p className="mt-1 text-lg text-zinc-500 dark:text-zinc-400">{project.titleEn}</p>

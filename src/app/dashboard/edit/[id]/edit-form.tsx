@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { updateProject, type EditableProject } from "@/lib/actions/project-edit";
+import type { EditableProject, UpdateProjectResult } from "@/lib/actions/project-edit";
 
 const FILE_INPUTS = [
   { kind: "thesis", label: "Thesis (PDF, ≤ 50MB) *", accept: ".pdf" },
@@ -19,7 +19,19 @@ function formatSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-export function EditForm({ project }: { project: EditableProject }) {
+export function EditForm({
+  project,
+  onSave,
+  redirectAfterSave,
+  warnReapproval = true,
+  showConsent = true,
+}: {
+  project: EditableProject;
+  onSave: (projectId: number, formData: FormData) => Promise<UpdateProjectResult>;
+  redirectAfterSave: string;
+  warnReapproval?: boolean;
+  showConsent?: boolean;
+}) {
   const router = useRouter();
   const [errors, setErrors] = useState<string[]>([]);
   const [pending, setPending] = useState(false);
@@ -29,7 +41,7 @@ export function EditForm({ project }: { project: EditableProject }) {
   );
   const [selectedFiles, setSelectedFiles] = useState<Record<string, string>>({});
 
-  const needsReapproval = project.status === "approved";
+  const needsReapproval = warnReapproval && project.status === "approved";
   const currentFiles = new Map(project.files.map((file) => [file.kind, file] as const));
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -47,10 +59,10 @@ export function EditForm({ project }: { project: EditableProject }) {
     }
     setPending(true);
     setErrors([]);
-    const result = await updateProject(project.id, data);
+    const result = await onSave(project.id, data);
     setPending(false);
     if (result.ok) {
-      router.push("/dashboard");
+      router.push(redirectAfterSave);
       router.refresh();
     } else {
       setErrors(result.errors);
@@ -68,7 +80,8 @@ export function EditForm({ project }: { project: EditableProject }) {
       )}
       {project.status === "rejected" && project.rejectionReason && (
         <p className="rounded-md border border-red-300 p-3 text-sm text-red-600">
-          เหตุผลที่ถูกปฏิเสธ: {project.rejectionReason} — แก้ไขแล้วบันทึกเพื่อส่งเข้าคิวใหม่
+          เหตุผลที่ถูกปฏิเสธ: {project.rejectionReason}
+          {warnReapproval && " — แก้ไขแล้วบันทึกเพื่อส่งเข้าคิวใหม่"}
         </p>
       )}
 
@@ -188,13 +201,15 @@ export function EditForm({ project }: { project: EditableProject }) {
         );
       })}
 
-      <label className="flex items-start gap-2 text-sm">
-        <input name="consent" type="checkbox" required defaultChecked className="mt-1" />
-        <span>
-          ข้าพเจ้ายินยอมให้เผยแพร่เอกสารและไฟล์ทั้งหมดของโครงงานนี้ต่อสาธารณะ
-          เพื่อการศึกษาและใช้งานต่อ *
-        </span>
-      </label>
+      {showConsent && (
+        <label className="flex items-start gap-2 text-sm">
+          <input name="consent" type="checkbox" required defaultChecked className="mt-1" />
+          <span>
+            ข้าพเจ้ายินยอมให้เผยแพร่เอกสารและไฟล์ทั้งหมดของโครงงานนี้ต่อสาธารณะ
+            เพื่อการศึกษาและใช้งานต่อ *
+          </span>
+        </label>
+      )}
 
       {errors.length > 0 && (
         <ul className="flex flex-col gap-1 rounded-md border border-red-300 p-3 text-sm text-red-600">
