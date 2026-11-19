@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Next.js (App Router, TypeScript) + Tailwind CSS + better-sqlite3 + Drizzle ORM ติดตั้งครบ; คำสั่ง dev/build/typecheck/test ใช้งานได้
 - [x] Schema พื้นฐานครบตาม spec: users, projects, project_authors, files (รวมฟิลด์สถานะ pending/approved/rejected, ปี พ.ศ., ภาคเรียน 1/2, สาขา CS/IT, ยอดดาวน์โหลด)

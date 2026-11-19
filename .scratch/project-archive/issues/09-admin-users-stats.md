@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 — Auth, 05 — Public browse
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Admin ระงับและปลดระงับบัญชีผู้ใช้ได้
 - [x] ผู้ใช้ suspended login ไม่ได้; session ที่ค้างอยู่ถูกกันจากการอัปโหลด

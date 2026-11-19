@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Walking skeleton
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] สมัครสมาชิกด้วย email + password สำเร็จ; password เก็บเป็น bcrypt hash; email ซ้ำถูกปฏิเสธพร้อม error ภาษาไทย
 - [x] Login สร้าง session cookie (HTTP-only) ที่คงอยู่ข้ามหน้า; logout ทำลาย session

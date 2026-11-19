@@ -4,7 +4,7 @@
 
 **Blocked by:** 03 — อัปโหลดโครงงาน
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] หน้าคิว admin แสดงโครงงาน pending ทั้งหมด
 - [x] อนุมัติ → สถานะ approved; ปฏิเสธ → ต้องระบุเหตุผล → สถานะ rejected

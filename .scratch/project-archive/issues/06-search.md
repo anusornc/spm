@@ -4,7 +4,7 @@
 
 **Blocked by:** 05 — Public browse
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] FTS5 virtual table ใช้ trigram tokenizer ครอบคลุมชื่อไทย/อังกฤษ, บทคัดย่อ, keywords, ชื่อผู้จัดทำ — sync ทุกครั้งที่เขียนโครงงาน (รวมข้อมูลที่มีอยู่แล้ว)
 - [x] ค้น substring ไทยได้: "ระบบจัด" เจอ "ระบบจัดการคลังสินค้า"; อังกฤษไม่สนตัวพิมพ์

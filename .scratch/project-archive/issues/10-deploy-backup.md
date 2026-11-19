@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 — Walking skeleton (ขนานกับใบฟีเจอร์อื่นได้)
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Dockerfile + Docker Compose: container เดียว + volume สำหรับ SQLite และ uploads; production build รันได้
 - [x] ข้อมูลคงอยู่ข้ามการ restart container (ทั้ง DB และไฟล์อัปโหลด)

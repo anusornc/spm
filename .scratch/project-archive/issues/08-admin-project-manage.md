@@ -4,7 +4,7 @@
 
 **Blocked by:** 07 — เจ้าของแก้โครงงาน (ใช้กลไก edit ร่วมกัน)
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Admin แก้โครงงานใด ๆ ผ่านกลไก edit เดียวกับเจ้าของ แต่สถานะไม่เปลี่ยน (approved คง approved)
 - [x] Admin ลบโครงงานได้ — record ใน DB และไฟล์ทั้งหมดบน disk หายไป

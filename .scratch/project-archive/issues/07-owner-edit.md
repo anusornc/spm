@@ -4,7 +4,7 @@
 
 **Blocked by:** 04 — คิวอนุมัติ admin
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] เจ้าของแก้ metadata/ไฟล์ของโครงงานตัวเองสถานะ pending หรือ rejected ได้
 - [x] แก้โครงงาน approved → สถานะกลับ pending อัตโนมัติ; UI เตือนก่อนบันทึกว่าการแก้จะทำให้ต้องอนุมัติใหม่
