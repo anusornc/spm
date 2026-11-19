@@ -63,6 +63,14 @@ export default async function DashboardPage() {
               {project.status === "rejected" && project.rejectionReason && (
                 <p className="mt-2 text-sm text-red-600">เหตุผล: {project.rejectionReason}</p>
               )}
+              <div className="mt-3">
+                <Link
+                  href={`/dashboard/edit/${project.id}`}
+                  className="inline-block rounded-md border border-zinc-300 px-3 py-1 text-sm dark:border-zinc-700"
+                >
+                  แก้ไข
+                </Link>
+              </div>
             </li>
           ))}
         </ul>
