@@ -1,0 +1,58 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { listApprovedProjects } from "@/lib/actions/projects";
+
+async function LatestProjects() {
+  await connection();
+  const projects = await listApprovedProjects();
+
+  if (projects.length === 0) {
+    return (
+      <p className="mt-4 rounded-lg border border-dashed border-zinc-300 p-8 text-center text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
+        ยังไม่มีโครงงานในคลัง — รอผลงานเข้าสู่ระบบ
+      </p>
+    );
+  }
+
+  return (
+    <ul className="mt-4 flex flex-col gap-3">
+      {projects.map((project) => (
+        <li
+          key={project.id}
+          className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800"
+        >
+          <p className="font-medium">{project.titleTh}</p>
+          {project.titleEn && (
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">{project.titleEn}</p>
+          )}
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+            ปีการศึกษา {project.academicYear}/{project.semester} · สาขา {project.major} ·
+            ดาวน์โหลด {project.downloadCount} ครั้ง
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function Home() {
+  return (
+    <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-16">
+      <h1 className="text-3xl font-bold tracking-tight">SPM — คลังโครงงาน CS/IT</h1>
+      <p className="mt-3 text-zinc-600 dark:text-zinc-400">
+        คลังโครงงานที่เสร็จแล้วของนักศึกษาวิทยาการคอมพิวเตอร์และเทคโนโลยีสารสนเทศ
+        สืบค้นและดาวน์โหลดเอกสารได้โดยไม่ต้องสมัครสมาชิก
+      </p>
+      <section className="mt-10">
+        <h2 className="text-xl font-semibold">โครงงานล่าสุด</h2>
+        <Suspense
+          fallback={
+            <p className="mt-4 text-zinc-500 dark:text-zinc-400">กำลังโหลด…</p>
+          }
+        >
+          <LatestProjects />
+        </Suspense>
+      </section>
+    </main>
+  );
+}
