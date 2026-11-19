@@ -2,11 +2,10 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { listApprovedProjects } from "@/lib/actions/projects";
+import { listPopularProjects } from "@/lib/actions/public";
+import type { ProjectSummary } from "@/lib/actions/projects";
 
-async function LatestProjects() {
-  await connection();
-  const projects = await listApprovedProjects();
-
+function ProjectList({ projects }: { projects: ProjectSummary[] }) {
   if (projects.length === 0) {
     return (
       <p className="mt-4 rounded-lg border border-dashed border-zinc-300 p-8 text-center text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
@@ -14,7 +13,6 @@ async function LatestProjects() {
       </p>
     );
   }
-
   return (
     <ul className="mt-4 flex flex-col gap-3">
       {projects.map((project) => (
@@ -22,7 +20,9 @@ async function LatestProjects() {
           key={project.id}
           className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800"
         >
-          <p className="font-medium">{project.titleTh}</p>
+          <Link href={`/projects/${project.id}`} className="font-medium underline">
+            {project.titleTh}
+          </Link>
           {project.titleEn && (
             <p className="text-sm text-zinc-500 dark:text-zinc-400">{project.titleEn}</p>
           )}
@@ -34,6 +34,18 @@ async function LatestProjects() {
       ))}
     </ul>
   );
+}
+
+async function LatestProjects() {
+  await connection();
+  const projects = await listApprovedProjects();
+  return <ProjectList projects={projects} />;
+}
+
+async function PopularProjects() {
+  await connection();
+  const projects = await listPopularProjects();
+  return <ProjectList projects={projects} />;
 }
 
 export default function Home() {
@@ -57,11 +69,17 @@ export default function Home() {
       <section className="mt-10">
         <h2 className="text-xl font-semibold">โครงงานล่าสุด</h2>
         <Suspense
-          fallback={
-            <p className="mt-4 text-zinc-500 dark:text-zinc-400">กำลังโหลด…</p>
-          }
+          fallback={<p className="mt-4 text-zinc-500 dark:text-zinc-400">กำลังโหลด…</p>}
         >
           <LatestProjects />
+        </Suspense>
+      </section>
+      <section className="mt-10">
+        <h2 className="text-xl font-semibold">โครงงานยอดนิยม</h2>
+        <Suspense
+          fallback={<p className="mt-4 text-zinc-500 dark:text-zinc-400">กำลังโหลด…</p>}
+        >
+          <PopularProjects />
         </Suspense>
       </section>
     </main>
