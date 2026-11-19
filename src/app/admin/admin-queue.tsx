@@ -9,14 +9,7 @@ import {
   type PendingProject,
 } from "@/lib/actions/admin";
 import { DeleteProjectButton } from "./projects/project-actions";
-
-const KIND_LABEL: Record<string, string> = {
-  thesis: "Thesis",
-  manual: "คู่มือ",
-  source: "Source code",
-  slides: "Slides",
-  video: "Video",
-};
+import { fileKindLabel } from "@/lib/labels";
 
 function QueueItem({ project }: { project: PendingProject }) {
   const router = useRouter();
@@ -64,7 +57,7 @@ function QueueItem({ project }: { project: PendingProject }) {
       <ul className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
         {project.files.map((file) => (
           <li key={file.originalName}>
-            • {KIND_LABEL[file.kind] ?? file.kind}: {file.originalName} (
+            • {fileKindLabel(file.kind)}: {file.originalName} (
             {(file.size / (1024 * 1024)).toFixed(2)} MB)
           </li>
         ))}

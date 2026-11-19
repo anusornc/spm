@@ -1,7 +1,8 @@
 "use server";
 
 import { desc, eq, sql } from "drizzle-orm";
-import { AuthError, requireAdmin } from "@/lib/auth/guards";
+import { authErrorMessage } from "@/lib/auth/errors";
+import { requireAdmin } from "@/lib/auth/guards";
 import { getDb } from "@/lib/db";
 import { projects, users } from "@/lib/db/schema";
 import type { AdminResult } from "./admin";
@@ -27,10 +28,7 @@ export type AdminStats = {
 };
 
 function authErrorResult(error: unknown): AdminResult {
-  return {
-    ok: false,
-    error: error instanceof AuthError ? error.message : "เกิดข้อผิดพลาด กรุณาลองอีกครั้ง",
-  };
+  return { ok: false, error: authErrorMessage(error) };
 }
 
 export async function listUsers(): Promise<AdminUser[]> {

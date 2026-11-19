@@ -10,6 +10,7 @@ import {
   type StoredFile,
 } from "@/lib/projects/storage";
 import { parseMetadata } from "@/lib/projects/form-data";
+import { projectSummaryColumns } from "@/lib/projects/load";
 import {
   FILE_KINDS,
   validateFiles,
@@ -43,16 +44,7 @@ export type CreateProjectResult =
 
 export async function listApprovedProjects(limit = 24): Promise<ProjectSummary[]> {
   return getDb()
-    .select({
-      id: projects.id,
-      titleTh: projects.titleTh,
-      titleEn: projects.titleEn,
-      academicYear: projects.academicYear,
-      semester: projects.semester,
-      major: projects.major,
-      downloadCount: projects.downloadCount,
-      createdAt: projects.createdAt,
-    })
+    .select(projectSummaryColumns)
     .from(projects)
     .where(eq(projects.status, "approved"))
     .orderBy(desc(projects.createdAt), desc(projects.id))
@@ -102,6 +94,8 @@ export async function createProject(formData: FormData): Promise<CreateProjectRe
 
   if (errors.length > 0) return { ok: false, errors };
 
+  // validateMetadata รับประกันแล้วว่าเป็น CS|IT — narrow โดยไม่ cast ค่าที่ยังไม่ตรวจ
+  const major = meta.major === "IT" ? "IT" : "CS";
   const stored: StoredFile[] = [];
   try {
     for (const { kind, file } of entries) {
@@ -118,7 +112,7 @@ export async function createProject(formData: FormData): Promise<CreateProjectRe
           keywords: meta.keywords,
           academicYear: meta.academicYear,
           semester: meta.semester,
-          major: meta.major,
+          major,
           advisor: meta.advisor,
           status: "pending",
           consentAt: Date.now(),

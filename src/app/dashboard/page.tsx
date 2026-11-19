@@ -3,15 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/guards";
 import { listMyProjects } from "@/lib/actions/projects";
+import { STATUS_LABEL } from "@/lib/labels";
 import { LogoutButton } from "./logout-button";
 
 export const instant = false;
-
-const STATUS_LABEL: Record<string, string> = {
-  pending: "รออนุมัติ",
-  approved: "อนุมัติแล้ว",
-  rejected: "ถูกปฏิเสธ",
-};
 
 export default async function DashboardPage() {
   await connection();

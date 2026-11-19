@@ -1,8 +1,9 @@
 "use server";
 
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { files, projectAuthors, projects } from "@/lib/db/schema";
+import { projects } from "@/lib/db/schema";
+import { loadAuthorNames, loadPublicFiles, projectSummaryColumns } from "@/lib/projects/load";
 import type { ProjectSummary } from "./projects";
 
 export type ProjectDetail = {
@@ -42,39 +43,14 @@ export async function getProjectDetail(projectId: number): Promise<ProjectDetail
     advisor: project.advisor,
     downloadCount: project.downloadCount,
     createdAt: project.createdAt,
-    authors: db
-      .select()
-      .from(projectAuthors)
-      .where(eq(projectAuthors.projectId, project.id))
-      .orderBy(asc(projectAuthors.position))
-      .all()
-      .map((author) => author.name),
-    files: db
-      .select({
-        id: files.id,
-        kind: files.kind,
-        originalName: files.originalName,
-        size: files.size,
-        mime: files.mime,
-      })
-      .from(files)
-      .where(eq(files.projectId, project.id))
-      .all(),
+    authors: loadAuthorNames(project.id),
+    files: loadPublicFiles(project.id),
   };
 }
 
 export async function listPopularProjects(limit = 12): Promise<ProjectSummary[]> {
   return getDb()
-    .select({
-      id: projects.id,
-      titleTh: projects.titleTh,
-      titleEn: projects.titleEn,
-      academicYear: projects.academicYear,
-      semester: projects.semester,
-      major: projects.major,
-      downloadCount: projects.downloadCount,
-      createdAt: projects.createdAt,
-    })
+    .select(projectSummaryColumns)
     .from(projects)
     .where(eq(projects.status, "approved"))
     .orderBy(desc(projects.downloadCount), desc(projects.createdAt), desc(projects.id))

@@ -1,9 +1,11 @@
 "use server";
 
 import { asc, eq } from "drizzle-orm";
-import { AuthError, requireAdmin } from "@/lib/auth/guards";
+import { authErrorMessage } from "@/lib/auth/errors";
+import { requireAdmin } from "@/lib/auth/guards";
 import { getDb } from "@/lib/db";
-import { files, projectAuthors, projects, users } from "@/lib/db/schema";
+import { projects, users } from "@/lib/db/schema";
+import { loadAuthorNames, loadFileSummaries } from "@/lib/projects/load";
 
 export type AdminResult = { ok: true } | { ok: false; error: string };
 
@@ -24,10 +26,7 @@ export type PendingProject = {
 };
 
 function authErrorResult(error: unknown): AdminResult {
-  return {
-    ok: false,
-    error: error instanceof AuthError ? error.message : "เกิดข้อผิดพลาด กรุณาลองอีกครั้ง",
-  };
+  return { ok: false, error: authErrorMessage(error) };
 }
 
 export async function listPendingProjects(): Promise<PendingProject[]> {
@@ -53,18 +52,8 @@ export async function listPendingProjects(): Promise<PendingProject[]> {
     advisor: project.advisor,
     ownerEmail,
     createdAt: project.createdAt,
-    authors: db
-      .select()
-      .from(projectAuthors)
-      .where(eq(projectAuthors.projectId, project.id))
-      .orderBy(asc(projectAuthors.position))
-      .all()
-      .map((author) => author.name),
-    files: db
-      .select({ kind: files.kind, originalName: files.originalName, size: files.size })
-      .from(files)
-      .where(eq(files.projectId, project.id))
-      .all(),
+    authors: loadAuthorNames(project.id),
+    files: loadFileSummaries(project.id),
   }));
 }
 

@@ -7,15 +7,10 @@ import {
   getProjectForAdminEdit,
 } from "@/lib/actions/admin-projects";
 import type { EditableProject } from "@/lib/actions/project-edit";
+import { STATUS_LABEL } from "@/lib/labels";
 import { EditForm } from "@/app/dashboard/edit/[id]/edit-form";
 
 export const instant = false;
-
-const STATUS_LABEL: Record<string, string> = {
-  pending: "รออนุมัติ",
-  approved: "อนุมัติแล้ว",
-  rejected: "ถูกปฏิเสธ",
-};
 
 export default async function AdminEditProjectPage({
   params,

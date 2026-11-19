@@ -6,7 +6,6 @@ export function getString(formData: FormData, key: string): string {
 }
 
 export function parseMetadata(formData: FormData): ProjectMetadata {
-  const major = getString(formData, "major");
   return {
     titleTh: getString(formData, "titleTh"),
     titleEn: getString(formData, "titleEn") || null,
@@ -14,7 +13,7 @@ export function parseMetadata(formData: FormData): ProjectMetadata {
     keywords: getString(formData, "keywords"),
     academicYear: Number.parseInt(getString(formData, "academicYear"), 10),
     semester: Number.parseInt(getString(formData, "semester"), 10),
-    major: major === "CS" || major === "IT" ? major : (major as "CS" | "IT"),
+    major: getString(formData, "major"),
     advisor: getString(formData, "advisor") || null,
     authors: formData
       .getAll("authors")

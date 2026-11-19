@@ -3,15 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/guards";
 import { listAllProjectsForAdmin } from "@/lib/actions/admin-projects";
+import { STATUS_LABEL } from "@/lib/labels";
 import { DeleteProjectButton } from "./project-actions";
 
 export const instant = false;
-
-const STATUS_LABEL: Record<string, string> = {
-  pending: "รออนุมัติ",
-  approved: "อนุมัติแล้ว",
-  rejected: "ถูกปฏิเสธ",
-};
 
 export default async function AdminProjectsPage() {
   await connection();

@@ -3,6 +3,7 @@
 import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
 import { getCurrentUser, type CurrentUser } from "@/lib/auth/guards";
+import { credentialError } from "@/lib/auth/validate";
 import { getDb } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import {
@@ -14,17 +15,13 @@ import {
 
 export type AuthResult = { ok: true } | { ok: false; error: string };
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 export async function register(input: {
   email: string;
   password: string;
 }): Promise<AuthResult> {
   const email = input.email.trim().toLowerCase();
-  if (!EMAIL_RE.test(email)) return { ok: false, error: "รูปแบบอีเมลไม่ถูกต้อง" };
-  if (input.password.length < 8) {
-    return { ok: false, error: "รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร" };
-  }
+  const invalid = credentialError(email, input.password);
+  if (invalid) return { ok: false, error: invalid };
 
   const db = getDb();
   if (db.select().from(users).where(eq(users.email, email)).get()) {
@@ -62,6 +59,7 @@ export async function logout(): Promise<AuthResult> {
   return { ok: true };
 }
 
+// จุดอ่าน session ที่ client เรียกได้ ('use server' boundary) — เทสต์ใช้ seam นี้ตรวจสถานะ login
 export async function me(): Promise<CurrentUser | null> {
   return getCurrentUser();
 }

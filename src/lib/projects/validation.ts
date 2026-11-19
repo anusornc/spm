@@ -6,26 +6,29 @@ type FileRule = {
   ext: string;
   mimes: string[];
   maxBytes: number;
+  required: boolean;
 };
 
 const MB = 1024 * 1024;
 
 export const FILE_RULES: Record<FileKind, FileRule> = {
-  thesis: { label: "Thesis", ext: ".pdf", mimes: ["application/pdf"], maxBytes: 50 * MB },
-  manual: { label: "คู่มือ", ext: ".pdf", mimes: ["application/pdf"], maxBytes: 50 * MB },
+  thesis: { label: "Thesis", ext: ".pdf", mimes: ["application/pdf"], maxBytes: 50 * MB, required: true },
+  manual: { label: "คู่มือ", ext: ".pdf", mimes: ["application/pdf"], maxBytes: 50 * MB, required: false },
   source: {
     label: "source code",
     ext: ".zip",
     mimes: ["application/zip", "application/x-zip-compressed"],
     maxBytes: 200 * MB,
+    required: false,
   },
   slides: {
     label: "slides",
     ext: ".pptx",
     mimes: ["application/vnd.openxmlformats-officedocument.presentationml.presentation"],
     maxBytes: 100 * MB,
+    required: false,
   },
-  video: { label: "video", ext: ".mp4", mimes: ["video/mp4"], maxBytes: 100 * MB },
+  video: { label: "video", ext: ".mp4", mimes: ["video/mp4"], maxBytes: 100 * MB, required: false },
 };
 
 export type ProjectMetadata = {
@@ -35,7 +38,7 @@ export type ProjectMetadata = {
   keywords: string;
   academicYear: number;
   semester: number;
-  major: "CS" | "IT";
+  major: string;
   advisor: string | null;
   authors: string[];
 };

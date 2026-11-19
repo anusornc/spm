@@ -3,16 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProjectDetail } from "@/lib/actions/public";
 import { getCurrentUser } from "@/lib/auth/guards";
+import { fileKindLabel } from "@/lib/labels";
 
 export const instant = false;
-
-const KIND_LABEL: Record<string, string> = {
-  thesis: "Thesis (PDF)",
-  manual: "คู่มือโครงงาน (PDF)",
-  source: "Source code (ZIP)",
-  slides: "Slides (PPTX)",
-  video: "Demo video (MP4)",
-};
 
 export default async function ProjectPage({ params }: PageProps<"/projects/[id]">) {
   await connection();
@@ -65,7 +58,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
               className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800"
             >
               <span className="text-sm">
-                {KIND_LABEL[file.kind] ?? file.kind} · {file.originalName} ·{" "}
+                {fileKindLabel(file.kind)} · {file.originalName} ·{" "}
                 {(file.size / (1024 * 1024)).toFixed(2)} MB
               </span>
               <a
