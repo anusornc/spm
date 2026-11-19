@@ -1,0 +1,117 @@
+"use server";
+
+import { desc, eq, sql } from "drizzle-orm";
+import { AuthError, requireAdmin } from "@/lib/auth/guards";
+import { getDb } from "@/lib/db";
+import { projects, users } from "@/lib/db/schema";
+import type { AdminResult } from "./admin";
+
+export type AdminUser = {
+  id: number;
+  email: string;
+  role: "student" | "admin";
+  status: "active" | "suspended";
+  createdAt: number;
+  projectCount: number;
+};
+
+export type AdminStats = {
+  totalProjects: number;
+  pendingProjects: number;
+  approvedProjects: number;
+  rejectedProjects: number;
+  totalDownloads: number;
+  totalUsers: number;
+  studentUsers: number;
+  adminUsers: number;
+};
+
+function authErrorResult(error: unknown): AdminResult {
+  return {
+    ok: false,
+    error: error instanceof AuthError ? error.message : "เกิดข้อผิดพลาด กรุณาลองอีกครั้ง",
+  };
+}
+
+export async function listUsers(): Promise<AdminUser[]> {
+  await requireAdmin();
+  return getDb()
+    .select({
+      id: users.id,
+      email: users.email,
+      role: users.role,
+      status: users.status,
+      createdAt: users.createdAt,
+      projectCount: sql<number>`count(${projects.id})`,
+    })
+    .from(users)
+    .leftJoin(projects, eq(projects.ownerId, users.id))
+    .groupBy(users.id)
+    .orderBy(desc(users.createdAt), desc(users.id))
+    .all();
+}
+
+export async function suspendUser(userId: number): Promise<AdminResult> {
+  let admin;
+  try {
+    admin = await requireAdmin();
+  } catch (error) {
+    return authErrorResult(error);
+  }
+  const db = getDb();
+  const target = db.select().from(users).where(eq(users.id, userId)).get();
+  if (!target) return { ok: false, error: "ไม่พบผู้ใช้" };
+  if (target.id === admin.id) {
+    return { ok: false, error: "ไม่สามารถระงับบัญชีของตัวเองได้" };
+  }
+  db.update(users).set({ status: "suspended" }).where(eq(users.id, userId)).run();
+  return { ok: true };
+}
+
+export async function unsuspendUser(userId: number): Promise<AdminResult> {
+  try {
+    await requireAdmin();
+  } catch (error) {
+    return authErrorResult(error);
+  }
+  const db = getDb();
+  if (!db.select().from(users).where(eq(users.id, userId)).get()) {
+    return { ok: false, error: "ไม่พบผู้ใช้" };
+  }
+  db.update(users).set({ status: "active" }).where(eq(users.id, userId)).run();
+  return { ok: true };
+}
+
+export async function getStats(): Promise<AdminStats> {
+  await requireAdmin();
+  const db = getDb();
+  const projectRow = db
+    .select({
+      total: sql<number>`count(*)`,
+      pending: sql<number>`coalesce(sum(case when ${projects.status} = 'pending' then 1 else 0 end), 0)`,
+      approved: sql<number>`coalesce(sum(case when ${projects.status} = 'approved' then 1 else 0 end), 0)`,
+      rejected: sql<number>`coalesce(sum(case when ${projects.status} = 'rejected' then 1 else 0 end), 0)`,
+      downloads: sql<number>`coalesce(sum(${projects.downloadCount}), 0)`,
+    })
+    .from(projects)
+    .get();
+  const userRow = db
+    .select({
+      total: sql<number>`count(*)`,
+      student: sql<number>`coalesce(sum(case when ${users.role} = 'student' then 1 else 0 end), 0)`,
+      admin: sql<number>`coalesce(sum(case when ${users.role} = 'admin' then 1 else 0 end), 0)`,
+    })
+    .from(users)
+    .get();
+
+  return {
+    totalProjects: projectRow?.total ?? 0,
+    pendingProjects: projectRow?.pending ?? 0,
+    approvedProjects: projectRow?.approved ?? 0,
+    rejectedProjects: projectRow?.rejected ?? 0,
+    totalDownloads: projectRow?.downloads ?? 0,
+    totalUsers: userRow?.total ?? 0,
+    studentUsers: userRow?.student ?? 0,
+    adminUsers: userRow?.admin ?? 0,
+  };
+}
