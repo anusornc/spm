@@ -35,6 +35,14 @@ export default async function DashboardPage() {
       >
         + อัปโหลดโครงงาน
       </Link>
+      {user.role === "admin" && (
+        <Link
+          href="/admin"
+          className="mt-6 ml-3 inline-block rounded-md border border-zinc-300 px-4 py-2 text-sm dark:border-zinc-700"
+        >
+          คิวอนุมัติ
+        </Link>
+      )}
       {myProjects.length === 0 ? (
         <p className="mt-6 rounded-lg border border-dashed border-zinc-300 p-8 text-center text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
           คุณยังไม่มีโครงงานในระบบ
