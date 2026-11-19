@@ -43,6 +43,7 @@ next-env.d.ts
 # local data (SQLite + uploads)
 /data/
 /uploads/
+/backups/
 
 # qwen personal/session files
 .qwen/tmp/
