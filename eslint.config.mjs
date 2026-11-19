@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Agent worktrees and session files live inside the project dir:
+    ".qwen/**",
   ]),
 ]);
 

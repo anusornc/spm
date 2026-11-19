@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { connection } from "next/server";
 import { listApprovedProjects } from "@/lib/actions/projects";
 
@@ -38,7 +39,17 @@ async function LatestProjects() {
 export default function Home() {
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-16">
-      <h1 className="text-3xl font-bold tracking-tight">SPM — คลังโครงงาน CS/IT</h1>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <h1 className="text-3xl font-bold tracking-tight">SPM — คลังโครงงาน CS/IT</h1>
+        <nav className="flex gap-3 text-sm">
+          <Link href="/login" className="underline">
+            เข้าสู่ระบบ
+          </Link>
+          <Link href="/register" className="underline">
+            สมัครสมาชิก
+          </Link>
+        </nav>
+      </div>
       <p className="mt-3 text-zinc-600 dark:text-zinc-400">
         คลังโครงงานที่เสร็จแล้วของนักศึกษาวิทยาการคอมพิวเตอร์และเทคโนโลยีสารสนเทศ
         สืบค้นและดาวน์โหลดเอกสารได้โดยไม่ต้องสมัครสมาชิก
