@@ -8,28 +8,19 @@ import { SearchProjects } from "./search-projects";
 
 function ProjectList({ projects }: { projects: ProjectSummary[] }) {
   if (projects.length === 0) {
-    return (
-      <p className="mt-4 rounded-lg border border-dashed border-zinc-300 p-8 text-center text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
-        ยังไม่มีโครงงานในคลัง — รอผลงานเข้าสู่ระบบ
-      </p>
-    );
+    return <p className="empty-state mt-4">ยังไม่มีโครงงานในคลัง — รอผลงานเข้าสู่ระบบ</p>;
   }
   return (
-    <ul className="mt-4 flex flex-col gap-3">
+    <ul className="mt-4 grid gap-3 sm:grid-cols-2">
       {projects.map((project) => (
-        <li
-          key={project.id}
-          className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800"
-        >
-          <Link href={`/projects/${project.id}`} className="font-medium underline">
+        <li key={project.id} className="card card-link p-4">
+          <Link href={`/projects/${project.id}`} className="font-medium hover:text-brand">
             {project.titleTh}
           </Link>
-          {project.titleEn && (
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">{project.titleEn}</p>
-          )}
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-            ปีการศึกษา {project.academicYear}/{project.semester} · สาขา {project.major} ·
-            ดาวน์โหลด {project.downloadCount} ครั้ง
+          {project.titleEn && <p className="text-sm text-muted">{project.titleEn}</p>}
+          <p className="mt-2 text-sm text-muted">
+            ปี {project.academicYear}/{project.semester} · สาขา {project.major} · ดาวน์โหลด{" "}
+            {project.downloadCount} ครั้ง
           </p>
         </li>
       ))}
@@ -51,39 +42,30 @@ async function PopularProjects() {
 
 export default function Home() {
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-16">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <h1 className="text-3xl font-bold tracking-tight">SPM — คลังโครงงาน CS/IT</h1>
-        <nav className="flex gap-3 text-sm">
-          <Link href="/login" className="underline">
-            เข้าสู่ระบบ
-          </Link>
-          <Link href="/register" className="underline">
-            สมัครสมาชิก
-          </Link>
-        </nav>
-      </div>
-      <p className="mt-3 text-zinc-600 dark:text-zinc-400">
-        คลังโครงงานที่เสร็จแล้วของนักศึกษาวิทยาการคอมพิวเตอร์และเทคโนโลยีสารสนเทศ
-        สืบค้นและดาวน์โหลดเอกสารได้โดยไม่ต้องสมัครสมาชิก
-      </p>
-      <section className="mt-10">
-        <h2 className="text-xl font-semibold">ค้นหาโครงงาน</h2>
+    <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6">
+      <section className="py-6 text-center sm:py-10">
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">คลังโครงงาน CS/IT</h1>
+        <p className="mx-auto mt-3 max-w-2xl text-muted">
+          แหล่งรวมโครงงานที่เสร็จแล้วของนักศึกษาวิทยาการคอมพิวเตอร์และเทคโนโลยีสารสนเทศ —
+          สืบค้น เปิดอ่าน และดาวน์โหลดได้โดยไม่ต้องสมัครสมาชิก
+        </p>
+      </section>
+
+      <section className="card p-5 sm:p-6">
+        <h2 className="text-lg font-semibold">ค้นหาโครงงาน</h2>
         <SearchProjects />
       </section>
+
       <section className="mt-10">
         <h2 className="text-xl font-semibold">โครงงานล่าสุด</h2>
-        <Suspense
-          fallback={<p className="mt-4 text-zinc-500 dark:text-zinc-400">กำลังโหลด…</p>}
-        >
+        <Suspense fallback={<p className="mt-4 text-muted">กำลังโหลด…</p>}>
           <LatestProjects />
         </Suspense>
       </section>
+
       <section className="mt-10">
         <h2 className="text-xl font-semibold">โครงงานยอดนิยม</h2>
-        <Suspense
-          fallback={<p className="mt-4 text-zinc-500 dark:text-zinc-400">กำลังโหลด…</p>}
-        >
+        <Suspense fallback={<p className="mt-4 text-muted">กำลังโหลด…</p>}>
           <PopularProjects />
         </Suspense>
       </section>

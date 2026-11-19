@@ -1,25 +1,309 @@
 @import "tailwindcss";
 
+/*
+  SPM design system — modern-web-guidance (GoogleChrome):
+  oklch semantic tokens + light-dark() auto theming, accent-color,
+  :user-invalid form feedback, cascade layers, compositor-friendly motion.
+*/
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light dark;
+
+  --brand: light-dark(oklch(0.52 0.19 262), oklch(0.74 0.13 262));
+  --brand-ink: light-dark(oklch(0.98 0.005 262), oklch(0.16 0.02 262));
+  --surface: light-dark(oklch(0.985 0.004 262), oklch(0.17 0.015 262));
+  --surface-raised: light-dark(oklch(1 0 0), oklch(0.22 0.015 262));
+  --surface-subtle: light-dark(oklch(0.96 0.006 262), oklch(0.26 0.015 262));
+  --ink: light-dark(oklch(0.24 0.02 262), oklch(0.93 0.01 262));
+  --ink-muted: light-dark(oklch(0.5 0.02 262), oklch(0.72 0.02 262));
+  --line: light-dark(oklch(0.9 0.01 262), oklch(0.33 0.015 262));
+  --ring: light-dark(oklch(0.52 0.19 262 / 0.35), oklch(0.74 0.13 262 / 0.4));
+
+  --danger: light-dark(oklch(0.55 0.2 25), oklch(0.74 0.15 25));
+  --danger-surface: light-dark(oklch(0.96 0.025 25), oklch(0.26 0.05 25));
+  --success: light-dark(oklch(0.55 0.14 155), oklch(0.78 0.13 155));
+  --success-surface: light-dark(oklch(0.96 0.035 155), oklch(0.26 0.05 155));
+  --warning: light-dark(oklch(0.6 0.13 70), oklch(0.82 0.12 75));
+  --warning-surface: light-dark(oklch(0.97 0.04 85), oklch(0.28 0.05 75));
+
+  --font-sans: "Noto Sans Thai", "Sarabun", ui-sans-serif, system-ui, sans-serif;
+  --radius: 0.75rem;
+  --shadow-card: 0 1px 2px oklch(0.2 0.02 262 / 0.05), 0 4px 16px oklch(0.2 0.02 262 / 0.04);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: "Noto Sans Thai", "Sarabun", ui-sans-serif, system-ui, sans-serif;
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-surface: var(--surface);
+  --color-raised: var(--surface-raised);
+  --color-subtle: var(--surface-subtle);
+  --color-ink: var(--ink);
+  --color-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --font-sans: var(--font-sans);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    accent-color: var(--brand);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--brand);
+    color: var(--brand-ink);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.625rem;
+    border: 1px solid transparent;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease-out,
+      border-color 0.2s ease-out,
+      color 0.2s ease-out,
+      box-shadow 0.2s ease-out;
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .btn-primary {
+    background: var(--brand);
+    color: var(--brand-ink);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.1);
+  }
+
+  .btn-secondary {
+    background: var(--surface-raised);
+    border-color: var(--line);
+    color: var(--ink);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--surface-subtle);
+  }
+
+  .btn-danger {
+    background: transparent;
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: var(--danger-surface);
+  }
+
+  .input {
+    width: 100%;
+    border-radius: 0.625rem;
+    border: 1px solid var(--line);
+    background: var(--surface-raised);
+    color: var(--ink);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    transition:
+      border-color 0.2s ease-out,
+      box-shadow 0.2s ease-out,
+      background-color 0.2s ease-out;
+  }
+
+  .input::placeholder {
+    color: var(--ink-muted);
+  }
+
+  .input:focus {
+    outline: none;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px var(--ring);
+  }
+
+  /* validate-after-interaction: errors only once the user committed a value */
+  .input:is(:user-invalid) {
+    border-color: var(--danger);
+    background: var(--danger-surface);
+  }
+
+  .input:is(:user-valid) {
+    border-color: var(--success);
+  }
+
+  .field-label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .hint {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
+
+  .card {
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-card);
+  }
+
+  .card-link {
+    transition:
+      border-color 0.2s ease-out,
+      box-shadow 0.2s ease-out;
+  }
+
+  .card-link:hover {
+    border-color: var(--brand);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    padding: 0.125rem 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .badge-pending {
+    background: var(--warning-surface);
+    color: var(--warning);
+    border-color: color-mix(in oklab, var(--warning) 35%, transparent);
+  }
+
+  .badge-approved {
+    background: var(--success-surface);
+    color: var(--success);
+    border-color: color-mix(in oklab, var(--success) 35%, transparent);
+  }
+
+  .badge-rejected {
+    background: var(--danger-surface);
+    color: var(--danger);
+    border-color: color-mix(in oklab, var(--danger) 35%, transparent);
+  }
+
+  .empty-state {
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+    padding: 2rem;
+    text-align: center;
+    color: var(--ink-muted);
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in oklab, var(--surface) 82%, transparent);
+    backdrop-filter: blur(12px);
+  }
+}
+
+/* Native <dialog> confirmations (modern-web-guidance: ui-components/dialog) */
+dialog.confirm-dialog {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  color: var(--ink);
+  padding: 1.5rem;
+  max-width: min(92vw, 26rem);
+  box-shadow: 0 12px 40px oklch(0.15 0.02 262 / 0.25);
+}
+
+dialog.confirm-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.confirm-dialog::backdrop {
+  background: oklch(0.15 0.02 262 / 0.45);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* motion: opt-in spatial animation, color transitions stay (ui-behaviors/motion) */
+@media (prefers-reduced-motion: no-preference) {
+  dialog.confirm-dialog {
+    opacity: 0;
+    translate: 0 0.5rem;
+    transition:
+      opacity 0.2s ease-out,
+      translate 0.2s ease-out,
+      display 0.2s,
+      overlay 0.2s;
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.confirm-dialog[open] {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @starting-style {
+    dialog.confirm-dialog[open] {
+      opacity: 0;
+      translate: 0 0.5rem;
+    }
+  }
+
+  dialog.confirm-dialog::backdrop {
+    opacity: 0;
+    transition:
+      opacity 0.2s ease-out,
+      display 0.2s,
+      overlay 0.2s;
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.confirm-dialog[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    dialog.confirm-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
 }

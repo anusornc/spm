@@ -64,13 +64,13 @@ export function EditForm({
   return (
     <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
       {needsReapproval && (
-        <p className="rounded-md border border-amber-400 bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">
+        <p className="rounded-md border border-warning/50 bg-warning/10 p-3 text-sm text-warning">
           ⚠️ โครงงานนี้ได้รับอนุมัติแล้ว การแก้ไขจะทำให้สถานะกลับเป็น
           &quot;รออนุมัติ&quot; และต้องผ่านการอนุมัติใหม่ก่อนจึงจะแสดงสาธารณะ
         </p>
       )}
       {project.status === "rejected" && project.rejectionReason && (
-        <p className="rounded-md border border-red-300 p-3 text-sm text-red-600">
+        <p className="rounded-md border border-danger/40 bg-danger/10 p-3 text-sm text-danger">
           เหตุผลที่ถูกปฏิเสธ: {project.rejectionReason}
           {warnReapproval && " — แก้ไขแล้วบันทึกเพื่อส่งเข้าคิวใหม่"}
         </p>
@@ -88,26 +88,22 @@ export function EditForm({
       <FormErrors errors={errors} />
 
       {confirming && (
-        <div className="flex flex-col gap-2 rounded-md border border-amber-400 p-3 text-sm">
-          <p className="font-medium text-amber-800 dark:text-amber-200">
+        <div className="flex flex-col gap-2 rounded-md border border-warning/50 bg-warning/10 p-3 text-sm">
+          <p className="font-medium text-warning">
             ยืนยันการแก้ไข? โครงงานจะกลับสถานะ &quot;รออนุมัติ&quot;
             และจะไม่แสดงสาธารณะจนกว่าผู้ดูแลระบบจะอนุมัติใหม่
           </p>
           <button
             type="button"
             onClick={() => setConfirming(false)}
-            className="self-start rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
+            className="btn btn-secondary self-start"
           >
             ยกเลิก
           </button>
         </div>
       )}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-md bg-zinc-900 px-4 py-2 text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
-      >
+      <button type="submit" disabled={pending} className="btn btn-primary">
         {pending
           ? "กำลังบันทึก…"
           : confirming

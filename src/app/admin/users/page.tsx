@@ -17,7 +17,7 @@ export default async function AdminUsersPage() {
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-16">
       <h1 className="text-2xl font-bold">จัดการผู้ใช้</h1>
-      <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="mt-2 text-sm text-muted">
         ระงับหรือปลดระงับบัญชีผู้ใช้ — บัญชีที่ถูกระงับจะ login และอัปโหลดไม่ได้ทันที
       </p>
       <UsersTable users={rows} currentUserId={user.id} />

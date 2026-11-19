@@ -18,20 +18,14 @@ export default async function AdminPage() {
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-16">
       <h1 className="text-2xl font-bold">คิวรออนุมัติ</h1>
-      <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="mt-2 text-sm text-muted">
         โครงงานที่รอการตรวจสอบ ({pending.length} รายการ) — อนุมัติแล้วจะแสดงสาธารณะทันที
       </p>
       <nav className="mt-4 flex flex-wrap gap-2 text-sm">
-        <Link
-          href="/admin/users"
-          className="rounded-md border border-zinc-300 px-4 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-        >
+        <Link href="/admin/users" className="btn btn-secondary">
           จัดการผู้ใช้
         </Link>
-        <Link
-          href="/admin/stats"
-          className="rounded-md border border-zinc-300 px-4 py-1.5 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
-        >
+        <Link href="/admin/stats" className="btn btn-secondary">
           สถิติ
         </Link>
       </nav>

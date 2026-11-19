@@ -17,12 +17,10 @@ function StatCard({
   detail?: string;
 }) {
   return (
-    <div className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
-      <p className="text-sm text-zinc-500 dark:text-zinc-400">{label}</p>
+    <div className="card p-4">
+      <p className="text-sm text-muted">{label}</p>
       <p className="mt-1 text-3xl font-bold">{numberFormatter.format(value)}</p>
-      {detail && (
-        <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{detail}</p>
-      )}
+      {detail && <p className="mt-1 text-xs text-muted">{detail}</p>}
     </div>
   );
 }
@@ -36,11 +34,9 @@ export default async function AdminStatsPage() {
   const stats = await getStats();
 
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-16">
+    <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-12 sm:px-6">
       <h1 className="text-2xl font-bold">สถิติการใช้งานคลัง</h1>
-      <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-        ตัวเลขสรุปจากฐานข้อมูล ณ เวลาที่เปิดหน้านี้
-      </p>
+      <p className="mt-2 text-sm text-muted">ตัวเลขสรุปจากฐานข้อมูล ณ เวลาที่เปิดหน้านี้</p>
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
         <StatCard label="โครงงานทั้งหมด" value={stats.totalProjects} />
         <StatCard label="รออนุมัติ" value={stats.pendingProjects} />

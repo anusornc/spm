@@ -37,24 +37,23 @@ function QueueItem({ project }: { project: PendingProject }) {
   }
 
   return (
-    <li className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
-      <p className="font-medium">{project.titleTh}</p>
-      {project.titleEn && (
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">{project.titleEn}</p>
-      )}
-      <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+    <li className="card p-5">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <p className="font-medium">{project.titleTh}</p>
+          {project.titleEn && <p className="text-sm text-muted">{project.titleEn}</p>}
+        </div>
+        <span className="badge badge-pending">รออนุมัติ</span>
+      </div>
+      <p className="mt-2 text-sm text-muted">
         ผู้ส่ง: {project.ownerEmail} · ปี {project.academicYear}/{project.semester} · สาขา{" "}
         {project.major}
         {project.advisor ? ` · ที่ปรึกษา: ${project.advisor}` : ""}
       </p>
-      <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-        ผู้จัดทำ: {project.authors.join(", ")}
-      </p>
-      <p className="mt-2 text-sm">{project.abstract}</p>
-      <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-        keywords: {project.keywords}
-      </p>
-      <ul className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+      <p className="mt-1 text-sm text-muted">ผู้จัดทำ: {project.authors.join(", ")}</p>
+      <p className="mt-3 text-sm leading-relaxed">{project.abstract}</p>
+      <p className="mt-2 text-sm text-muted">keywords: {project.keywords}</p>
+      <ul className="mt-2 text-sm text-muted">
         {project.files.map((file) => (
           <li key={file.originalName}>
             • {fileKindLabel(file.kind)}: {file.originalName} (
@@ -63,27 +62,20 @@ function QueueItem({ project }: { project: PendingProject }) {
         ))}
       </ul>
 
-      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-2 text-sm text-danger">{error}</p>}
 
-      <div className="mt-3 flex flex-wrap gap-2">
-        <button
-          onClick={onApprove}
-          disabled={pending}
-          className="rounded-md bg-zinc-900 px-4 py-1.5 text-sm text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
-        >
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button onClick={onApprove} disabled={pending} className="btn btn-primary">
           อนุมัติ
         </button>
         <button
           onClick={() => setRejecting((value) => !value)}
           disabled={pending}
-          className="rounded-md border border-zinc-300 px-4 py-1.5 text-sm disabled:opacity-50 dark:border-zinc-700"
+          className="btn btn-secondary"
         >
           ปฏิเสธ
         </button>
-        <Link
-          href={`/admin/projects/${project.id}/edit`}
-          className="rounded-md border border-zinc-300 px-4 py-1.5 text-sm dark:border-zinc-700"
-        >
+        <Link href={`/admin/projects/${project.id}/edit`} className="btn btn-secondary">
           แก้ไข
         </Link>
         <DeleteProjectButton projectId={project.id} />
@@ -96,12 +88,13 @@ function QueueItem({ project }: { project: PendingProject }) {
             onChange={(event) => setReason(event.target.value)}
             rows={2}
             placeholder="เหตุผลที่ปฏิเสธ (ผู้จัดทำจะเห็นข้อความนี้)"
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+            aria-label="เหตุผลที่ปฏิเสธ"
+            className="input"
           />
           <button
             onClick={onReject}
             disabled={pending}
-            className="self-start rounded-md border border-red-300 px-4 py-1.5 text-sm text-red-600 disabled:opacity-50"
+            className="btn btn-danger self-start"
           >
             ยืนยันการปฏิเสธ
           </button>
@@ -113,15 +106,11 @@ function QueueItem({ project }: { project: PendingProject }) {
 
 export function AdminQueue({ projects }: { projects: PendingProject[] }) {
   if (projects.length === 0) {
-    return (
-      <p className="mt-6 rounded-lg border border-dashed border-zinc-300 p-8 text-center text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
-        ไม่มีโครงงานรออนุมัติ
-      </p>
-    );
+    return <p className="empty-state mt-6">ไม่มีโครงงานรออนุมัติ</p>;
   }
   return (
     <div className="mt-6">
-      <Link href="/admin/projects" className="text-sm underline">
+      <Link href="/admin/projects" className="text-sm font-medium text-brand hover:underline">
         ดูโครงงานทั้งหมด (แก้ไข/ลบทุกสถานะ) →
       </Link>
       <ul className="mt-3 flex flex-col gap-4">

@@ -33,10 +33,10 @@ export default async function AdminEditProjectPage({
     return (
       <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-16">
         <h1 className="text-2xl font-bold">แก้ไขโครงงาน (admin)</h1>
-        <p className="mt-4 rounded-md border border-red-300 p-3 text-sm text-red-600">{message}</p>
+        <p className="mt-4 rounded-md border border-danger/40 bg-danger/10 p-3 text-sm text-danger">{message}</p>
         <Link
           href="/admin/projects"
-          className="mt-4 inline-block rounded-md border border-zinc-300 px-4 py-2 text-sm dark:border-zinc-700"
+          className="btn btn-secondary mt-4"
         >
           ← กลับไปรายการโครงงาน
         </Link>
@@ -47,7 +47,7 @@ export default async function AdminEditProjectPage({
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-16">
       <h1 className="text-2xl font-bold">แก้ไขโครงงาน (admin)</h1>
-      <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="mt-2 text-sm text-muted">
         {project.titleTh} · สถานะปัจจุบัน: {STATUS_LABEL[project.status]} — การแก้ของ admin
         มีผลทันทีโดยไม่เปลี่ยนสถานะ
       </p>
