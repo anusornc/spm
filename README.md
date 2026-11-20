@@ -1,8 +1,34 @@
 # SPM — คลังโครงงาน CS/IT
 
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=next.js)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=fff)](https://www.typescriptlang.org)
+[![SQLite](https://img.shields.io/badge/SQLite-FTS5_trigram-003B57?logo=sqlite&logoColor=fff)](https://www.sqlite.org/fts5.html)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-38BDF8?logo=tailwindcss&logoColor=fff)](https://tailwindcss.com)
+[![Tests](https://img.shields.io/badge/tests-96_passing-22c55e?logo=vitest&logoColor=fff)](#พัฒนา-development)
+[![Last commit](https://img.shields.io/github/last-commit/anusornc/spm)](https://github.com/anusornc/spm/commits/main)
+[![Stars](https://img.shields.io/github/stars/anusornc/spm)](https://github.com/anusornc/spm/stargazers)
+
+> คลังโครงงานที่เสร็จแล้วของนักศึกษา CS/IT — ค้นหาภาษาไทยได้จริง ดาวน์โหลดฟรี ไม่ต้อง login
+
 เว็บแอปสาธารณะสำหรับเก็บและค้นหาโครงงานที่นักศึกษา CS/IT ทำเสร็จแล้ว (เล่ม Thesis, คู่มือ, source code) — อัปโหลดได้หลังสมัครสมาชิก เผยแพร่ได้เมื่อ admin อนุมัติ และทุกคนค้นหา/ดาวน์โหลดได้โดยไม่ต้อง login
 
-Stack: Next.js (App Router, TypeScript) + Tailwind CSS, SQLite ผ่าน better-sqlite3 + Drizzle ORM, ไฟล์อัปโหลดเก็บบน local disk
+## ✨ Highlights
+
+- 🔍 **ค้นหาไทยแบบ substring** — SQLite FTS5 trigram ("ระบบจัด" เจอ "ระบบจัดการคลังสินค้า") ไม่ต้องมีพจนานุกรมตัดคำ + filter ปี/สาขา/ที่ปรึกษา
+- 📥 **ดาวน์โหลดสาธารณะ** — PDF เปิดใน browser ได้, นับยอดดาวน์โหลดรายโครงงาน, หน้าแรกแสดงล่าสุด + ยอดนิยม
+- 🛡️ **Flow อนุมัติ** — นักศึกษาอัปโหลด → admin ตรวจ → เผยแพร่; แก้ไขหลังอนุมัติกลับสถานะรออนุมัติอัตโนมัติ
+- 🌗 **UI ทันสมัย** — Anuphan font, aurora hero, glassmorphism, oklch tokens + `light-dark()` dark mode อัตโนมัติ, native `<dialog>`, ฟอร์ม `:user-invalid`
+- 🧪 **96 integration tests** — SQLite จริง + FTS5 จริง ไม่ mock; pre-commit hook รัน typecheck/test/lint/text-check ทุก commit
+- 🐳 **Deploy คำสั่งเดียว** — Docker Compose + volume, backup รายคืนด้วย online backup API + integrity check
+
+## 🚀 Quickstart
+
+```bash
+npm ci && npm run dev        # เปิด http://localhost:3000
+SEED_ADMIN_EMAIL=you@example.com SEED_ADMIN_PASSWORD='รหัสผ่านยาวๆ' npm run seed:admin
+```
+
+Stack: Next.js 16 (App Router, TypeScript) + Tailwind CSS 4, SQLite ผ่าน better-sqlite3 + Drizzle ORM, ไฟล์อัปโหลดเก็บบน local disk
 
 ## สิ่งที่ต้องมีก่อน (Prerequisites)
 
