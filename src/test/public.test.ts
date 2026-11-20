@@ -4,7 +4,7 @@ import { GET } from "@/app/api/download/[fileId]/route";
 import { approveProject } from "@/lib/actions/admin";
 import { login, register } from "@/lib/actions/auth";
 import { createProject } from "@/lib/actions/projects";
-import { getProjectDetail, listPopularProjects } from "@/lib/actions/public";
+import { getProjectDetail, getPublicStats, listPopularProjects } from "@/lib/actions/public";
 import { ensureAdmin } from "@/lib/auth/seed";
 import { getDb } from "@/lib/db";
 import { files, projects } from "@/lib/db/schema";
@@ -79,6 +79,23 @@ describe("getProjectDetail", () => {
     await rejectProject(created.projectId, "ไม่ผ่าน");
     expect(await getProjectDetail(created.projectId)).toBeNull();
     expect(await getProjectDetail(9999)).toBeNull();
+  });
+});
+
+describe("getPublicStats", () => {
+  it("returns zeros on an empty archive", async () => {
+    expect(await getPublicStats()).toEqual({ projects: 0, downloads: 0 });
+  });
+
+  it("counts only approved projects and their downloads", async () => {
+    const { thesis } = await seedApprovedProject();
+    await download(thesis.id);
+    await download(thesis.id);
+    await register(STUDENT);
+    const pending = await createProject(baseFormData("โครงงานรออนุมัติ"));
+    expect(pending.ok).toBe(true);
+
+    expect(await getPublicStats()).toEqual({ projects: 1, downloads: 2 });
   });
 });
 

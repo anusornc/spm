@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { register } from "@/lib/actions/auth";
+import { GraduationCapIcon } from "@/components/icons";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -30,8 +31,11 @@ export default function RegisterPage() {
 
   return (
     <main className="mx-auto w-full max-w-sm flex-1 px-4 py-16">
-      <div className="card p-6">
-        <h1 className="text-2xl font-bold">สมัครสมาชิก</h1>
+      <div className="card p-6 sm:p-8">
+        <span className="icon-tile size-12 rounded-2xl">
+          <GraduationCapIcon className="size-6" />
+        </span>
+        <h1 className="mt-4 text-2xl font-bold">สมัครสมาชิก</h1>
         <p className="mt-2 text-sm text-muted">
           สำหรับนักศึกษาที่จะอัปโหลดโครงงานที่เสร็จแล้วเข้าคลัง
         </p>

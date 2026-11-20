@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { searchProjects } from "@/lib/actions/search";
 import type { ProjectSummary } from "@/lib/actions/projects";
+import { ProjectCard } from "@/components/project-card";
+import { SearchIcon } from "@/components/icons";
 
 export function SearchProjects() {
   const [q, setQ] = useState("");
@@ -29,13 +30,16 @@ export function SearchProjects() {
   return (
     <div>
       <form onSubmit={onSubmit} className="mt-4 flex flex-col gap-3">
-        <input
-          value={q}
-          onChange={(event) => setQ(event.target.value)}
-          placeholder="ค้นหาชื่อโครงงาน บทคัดย่อ keywords ผู้จัดทำ (ไทย/อังกฤษ)"
-          aria-label="คำค้นหา"
-          className="input"
-        />
+        <div className="relative">
+          <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted" />
+          <input
+            value={q}
+            onChange={(event) => setQ(event.target.value)}
+            placeholder="ค้นหาชื่อโครงงาน บทคัดย่อ keywords ผู้จัดทำ (ไทย/อังกฤษ)"
+            aria-label="คำค้นหา"
+            className="input pl-11 text-base"
+          />
+        </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <input
             value={year}
@@ -64,27 +68,20 @@ export function SearchProjects() {
           />
         </div>
         <button type="submit" disabled={pending} className="btn btn-primary self-start">
+          <SearchIcon className="size-4" />
           {pending ? "กำลังค้นหา…" : "ค้นหา"}
         </button>
       </form>
 
       {results !== null && (
-        <div className="mt-5">
+        <div className="mt-6">
           <p className="text-sm text-muted">พบ {results.length} โครงงาน</p>
           {results.length === 0 ? (
             <p className="empty-state mt-3">ไม่พบโครงงานที่ตรงกับคำค้น</p>
           ) : (
-            <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+            <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {results.map((project) => (
-                <li key={project.id} className="card card-link p-4">
-                  <Link href={`/projects/${project.id}`} className="font-medium hover:text-brand">
-                    {project.titleTh}
-                  </Link>
-                  <p className="mt-2 text-sm text-muted">
-                    ปี {project.academicYear}/{project.semester} · สาขา {project.major} ·
-                    ดาวน์โหลด {project.downloadCount} ครั้ง
-                  </p>
-                </li>
+                <ProjectCard key={project.id} project={project} />
               ))}
             </ul>
           )}

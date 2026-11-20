@@ -1,28 +1,22 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { connection } from "next/server";
 import { listApprovedProjects } from "@/lib/actions/projects";
-import { listPopularProjects } from "@/lib/actions/public";
+import { getPublicStats, listPopularProjects } from "@/lib/actions/public";
 import type { ProjectSummary } from "@/lib/actions/projects";
 import { SearchProjects } from "./search-projects";
+import { ProjectCard } from "@/components/project-card";
+import { DownloadIcon, FolderIcon, SparklesIcon } from "@/components/icons";
 
-function ProjectList({ projects }: { projects: ProjectSummary[] }) {
+const numberFormatter = new Intl.NumberFormat("th-TH");
+
+function ProjectGrid({ projects, emptyText }: { projects: ProjectSummary[]; emptyText: string }) {
   if (projects.length === 0) {
-    return <p className="empty-state mt-4">ยังไม่มีโครงงานในคลัง — รอผลงานเข้าสู่ระบบ</p>;
+    return <p className="empty-state mt-4">{emptyText}</p>;
   }
   return (
-    <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+    <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {projects.map((project) => (
-        <li key={project.id} className="card card-link p-4">
-          <Link href={`/projects/${project.id}`} className="font-medium hover:text-brand">
-            {project.titleTh}
-          </Link>
-          {project.titleEn && <p className="text-sm text-muted">{project.titleEn}</p>}
-          <p className="mt-2 text-sm text-muted">
-            ปี {project.academicYear}/{project.semester} · สาขา {project.major} · ดาวน์โหลด{" "}
-            {project.downloadCount} ครั้ง
-          </p>
-        </li>
+        <ProjectCard key={project.id} project={project} />
       ))}
     </ul>
   );
@@ -31,44 +25,87 @@ function ProjectList({ projects }: { projects: ProjectSummary[] }) {
 async function LatestProjects() {
   await connection();
   const projects = await listApprovedProjects();
-  return <ProjectList projects={projects} />;
+  return <ProjectGrid projects={projects} emptyText="ยังไม่มีโครงงานในคลัง — รอผลงานเข้าสู่ระบบ" />;
 }
 
 async function PopularProjects() {
   await connection();
   const projects = await listPopularProjects();
-  return <ProjectList projects={projects} />;
+  return <ProjectGrid projects={projects} emptyText="ยังไม่มีโครงงานยอดนิยม" />;
+}
+
+async function HeroStats() {
+  await connection();
+  const stats = await getPublicStats();
+  return (
+    <dl className="mt-9 flex flex-wrap justify-center gap-3">
+      <div className="glass flex items-center gap-3 rounded-2xl px-5 py-3">
+        <FolderIcon className="size-5 text-brand" />
+        <div className="text-left">
+          <dt className="text-xs text-muted">โครงงานในคลัง</dt>
+          <dd className="stat-number text-xl">{numberFormatter.format(stats.projects)}</dd>
+        </div>
+      </div>
+      <div className="glass flex items-center gap-3 rounded-2xl px-5 py-3">
+        <DownloadIcon className="size-5 text-brand" />
+        <div className="text-left">
+          <dt className="text-xs text-muted">ยอดดาวน์โหลดรวม</dt>
+          <dd className="stat-number text-xl">{numberFormatter.format(stats.downloads)}</dd>
+        </div>
+      </div>
+    </dl>
+  );
 }
 
 export default function Home() {
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6">
-      <section className="py-6 text-center sm:py-10">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">คลังโครงงาน CS/IT</h1>
-        <p className="mx-auto mt-3 max-w-2xl text-muted">
-          แหล่งรวมโครงงานที่เสร็จแล้วของนักศึกษาวิทยาการคอมพิวเตอร์และเทคโนโลยีสารสนเทศ —
-          สืบค้น เปิดอ่าน และดาวน์โหลดได้โดยไม่ต้องสมัครสมาชิก
-        </p>
+    <main className="flex-1">
+      <section className="relative overflow-hidden">
+        <div className="aurora" aria-hidden>
+          <div className="aurora-blob aurora-blob-1" />
+          <div className="aurora-blob aurora-blob-2" />
+          <div className="aurora-blob aurora-blob-3" />
+        </div>
+        <div className="relative mx-auto max-w-4xl px-4 pb-20 pt-16 text-center sm:pt-24">
+          <span className="hero-pill">
+            <SparklesIcon className="size-4" />
+            คลังโครงงานออนไลน์ · CS/IT
+          </span>
+          <h1 className="mt-6 text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
+            ผลงานรุ่นพี่
+            <br />
+            <span className="gradient-text">พร้อมให้ค้นพบ</span>
+          </h1>
+          <p className="mx-auto mt-5 max-w-2xl text-base text-muted sm:text-lg">
+            รวมโครงงานที่เสร็จแล้วของนักศึกษาวิทยาการคอมพิวเตอร์และเทคโนโลยีสารสนเทศ —
+            สืบค้น เปิดอ่าน และดาวน์โหลดได้ฟรี ไม่ต้องสมัครสมาชิก
+          </p>
+          <Suspense fallback={null}>
+            <HeroStats />
+          </Suspense>
+        </div>
       </section>
 
-      <section className="card p-5 sm:p-6">
-        <h2 className="text-lg font-semibold">ค้นหาโครงงาน</h2>
-        <SearchProjects />
-      </section>
+      <div className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
+        <section className="glass relative z-10 -mt-10 rounded-3xl p-5 shadow-lg sm:p-7">
+          <h2 className="text-lg font-semibold">ค้นหาโครงงาน</h2>
+          <SearchProjects />
+        </section>
 
-      <section className="mt-10">
-        <h2 className="text-xl font-semibold">โครงงานล่าสุด</h2>
-        <Suspense fallback={<p className="mt-4 text-muted">กำลังโหลด…</p>}>
-          <LatestProjects />
-        </Suspense>
-      </section>
+        <section className="mt-14">
+          <h2 className="text-2xl font-bold">โครงงานล่าสุด</h2>
+          <Suspense fallback={<p className="mt-4 text-muted">กำลังโหลด…</p>}>
+            <LatestProjects />
+          </Suspense>
+        </section>
 
-      <section className="mt-10">
-        <h2 className="text-xl font-semibold">โครงงานยอดนิยม</h2>
-        <Suspense fallback={<p className="mt-4 text-muted">กำลังโหลด…</p>}>
-          <PopularProjects />
-        </Suspense>
-      </section>
+        <section className="mt-14">
+          <h2 className="text-2xl font-bold">โครงงานยอดนิยม</h2>
+          <Suspense fallback={<p className="mt-4 text-muted">กำลังโหลด…</p>}>
+            <PopularProjects />
+          </Suspense>
+        </section>
+      </div>
     </main>
   );
 }

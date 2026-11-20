@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { login } from "@/lib/actions/auth";
+import { ShieldIcon } from "@/components/icons";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -30,8 +31,11 @@ export default function LoginPage() {
 
   return (
     <main className="mx-auto w-full max-w-sm flex-1 px-4 py-16">
-      <div className="card p-6">
-        <h1 className="text-2xl font-bold">เข้าสู่ระบบ</h1>
+      <div className="card p-6 sm:p-8">
+        <span className="icon-tile size-12 rounded-2xl">
+          <ShieldIcon className="size-6" />
+        </span>
+        <h1 className="mt-4 text-2xl font-bold">เข้าสู่ระบบ</h1>
         <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
           <label className="field-label">
             อีเมล

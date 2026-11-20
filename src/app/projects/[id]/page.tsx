@@ -4,8 +4,23 @@ import { notFound } from "next/navigation";
 import { getProjectDetail } from "@/lib/actions/public";
 import { getCurrentUser } from "@/lib/auth/guards";
 import { fileKindLabel } from "@/lib/labels";
+import {
+  ArchiveIcon,
+  DownloadIcon,
+  FileTextIcon,
+  PresentationIcon,
+  VideoIcon,
+} from "@/components/icons";
 
 export const instant = false;
+
+function FileIcon({ kind }: { kind: string }) {
+  const className = "size-5";
+  if (kind === "source") return <ArchiveIcon className={className} />;
+  if (kind === "slides") return <PresentationIcon className={className} />;
+  if (kind === "video") return <VideoIcon className={className} />;
+  return <FileTextIcon className={className} />;
+}
 
 export default async function ProjectPage({ params }: PageProps<"/projects/[id]">) {
   await connection();
@@ -30,11 +45,23 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
         )}
       </div>
 
-      <h1 className="mt-6 text-3xl font-bold tracking-tight">{project.titleTh}</h1>
-      {project.titleEn && <p className="mt-1 text-lg text-muted">{project.titleEn}</p>}
+      <div className="mt-6 flex flex-wrap gap-2">
+        <span className="chip">สาขา {project.major}</span>
+        <span className="chip">
+          ปีการศึกษา {project.academicYear}/{project.semester}
+        </span>
+        <span className="chip">
+          <DownloadIcon className="size-3.5" />
+          {project.downloadCount} ครั้ง
+        </span>
+      </div>
+      <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+        {project.titleTh}
+      </h1>
+      {project.titleEn && <p className="mt-2 text-lg text-muted">{project.titleEn}</p>}
 
-      <div className="card mt-6 p-5">
-        <dl className="grid gap-3 text-sm sm:grid-cols-2">
+      <div className="card mt-7 p-5 sm:p-6">
+        <dl className="grid gap-4 text-sm sm:grid-cols-2">
           <div>
             <dt className="text-muted">ผู้จัดทำ</dt>
             <dd className="mt-0.5 font-medium">{project.authors.join(", ")}</dd>
@@ -43,40 +70,32 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
             <dt className="text-muted">อาจารย์ที่ปรึกษา</dt>
             <dd className="mt-0.5 font-medium">{project.advisor ?? "—"}</dd>
           </div>
-          <div>
-            <dt className="text-muted">ปีการศึกษา</dt>
-            <dd className="mt-0.5 font-medium">
-              {project.academicYear}/{project.semester}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-muted">สาขา</dt>
-            <dd className="mt-0.5 font-medium">{project.major}</dd>
-          </div>
         </dl>
-        <p className="mt-3 text-sm text-muted">
-          keywords: {project.keywords} · ดาวน์โหลด {project.downloadCount} ครั้ง
-        </p>
+        <p className="mt-4 text-sm text-muted">keywords: {project.keywords}</p>
       </div>
 
-      <section className="mt-8">
+      <section className="mt-9">
         <h2 className="text-xl font-semibold">บทคัดย่อ</h2>
         <p className="mt-2 whitespace-pre-line leading-relaxed">{project.abstract}</p>
       </section>
 
-      <section className="mt-8">
+      <section className="mt-9">
         <h2 className="text-xl font-semibold">ไฟล์เอกสาร</h2>
-        <ul className="mt-3 flex flex-col gap-2">
+        <ul className="mt-3 flex flex-col gap-2.5">
           {project.files.map((file) => (
             <li
               key={file.id}
-              className="card flex flex-wrap items-center justify-between gap-3 p-4"
+              className="card card-hover flex flex-wrap items-center justify-between gap-3 p-4"
             >
-              <span className="text-sm">
-                <span className="font-medium">{fileKindLabel(file.kind)}</span>
-                <span className="text-muted">
-                  {" "}
-                  · {file.originalName} · {(file.size / (1024 * 1024)).toFixed(2)} MB
+              <span className="flex items-center gap-3 text-sm">
+                <span className="icon-tile">
+                  <FileIcon kind={file.kind} />
+                </span>
+                <span>
+                  <span className="block font-medium">{fileKindLabel(file.kind)}</span>
+                  <span className="text-muted">
+                    {file.originalName} · {(file.size / (1024 * 1024)).toFixed(2)} MB
+                  </span>
                 </span>
               </span>
               <a
@@ -85,6 +104,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
                 rel="noopener"
                 className="btn btn-primary"
               >
+                <DownloadIcon className="size-4" />
                 {inline(file.kind) ? "เปิดอ่าน" : "ดาวน์โหลด"}
               </a>
             </li>

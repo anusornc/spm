@@ -1,6 +1,6 @@
 "use server";
 
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { projects } from "@/lib/db/schema";
 import { loadAuthorNames, loadPublicFiles, projectSummaryColumns } from "@/lib/projects/load";
@@ -45,6 +45,21 @@ export async function getProjectDetail(projectId: number): Promise<ProjectDetail
     createdAt: project.createdAt,
     authors: loadAuthorNames(project.id),
     files: loadPublicFiles(project.id),
+  };
+}
+
+export async function getPublicStats(): Promise<{ projects: number; downloads: number }> {
+  const row = getDb()
+    .select({
+      projects: sql<number>`count(*)`,
+      downloads: sql<number>`coalesce(sum(${projects.downloadCount}), 0)`,
+    })
+    .from(projects)
+    .where(eq(projects.status, "approved"))
+    .get();
+  return {
+    projects: Number(row?.projects ?? 0),
+    downloads: Number(row?.downloads ?? 0),
   };
 }
 

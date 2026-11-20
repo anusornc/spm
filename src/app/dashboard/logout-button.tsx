@@ -8,7 +8,7 @@ export function LogoutButton() {
 
   return (
     <button
-      className="btn btn-secondary"
+      className="btn btn-ghost"
       onClick={async () => {
         await logout();
         router.push("/");

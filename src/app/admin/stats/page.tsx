@@ -19,7 +19,7 @@ function StatCard({
   return (
     <div className="card p-4">
       <p className="text-sm text-muted">{label}</p>
-      <p className="mt-1 text-3xl font-bold">{numberFormatter.format(value)}</p>
+      <p className="stat-number mt-1 text-3xl">{numberFormatter.format(value)}</p>
       {detail && <p className="mt-1 text-xs text-muted">{detail}</p>}
     </div>
   );
