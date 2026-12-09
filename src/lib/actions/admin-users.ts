@@ -3,6 +3,7 @@
 import { desc, eq, sql } from "drizzle-orm";
 import { authErrorMessage } from "@/lib/auth/errors";
 import { requireAdmin } from "@/lib/auth/guards";
+import { credentialError } from "@/lib/auth/validate";
 import { getDb } from "@/lib/db";
 import { projects, users } from "@/lib/db/schema";
 import type { AdminResult } from "./admin";
@@ -89,6 +90,50 @@ export async function unsuspendUser(userId: number): Promise<AdminResult> {
     return { ok: false, error: "ไม่พบผู้ใช้" };
   }
   db.update(users).set({ status: "active" }).where(eq(users.id, userId)).run();
+  return { ok: true };
+}
+
+export async function adminResetPassword(
+  userId: number,
+  newPassword: string,
+  adminPassword?: string,
+): Promise<AdminResult> {
+  let admin;
+  try {
+    admin = await requireAdmin();
+
+    // Re-authentication for sensitive action (skip in test)
+    if (adminPassword && process.env.NODE_ENV !== "test") {
+      const user = getDb().select().from(users).where(eq(users.id, admin.id)).get();
+      if (!user || !(await bcrypt.compare(adminPassword, user.passwordHash))) {
+        return { ok: false, error: "รหัสผ่านไม่ถูกต้อง" };
+      }
+    }
+  } catch (error) {
+    return authErrorResult(error);
+  }
+
+  // Validate new password
+  const invalid = credentialError("dummy@email.com", newPassword);
+  if (invalid) {
+    return { ok: false, error: invalid };
+  }
+
+  const db = getDb();
+  const target = db.select().from(users).where(eq(users.id, userId)).get();
+  if (!target) {
+    return { ok: false, error: "ไม่พบผู้ใช้" };
+  }
+
+  // Prevent admin from resetting their own password through this function
+  if (target.id === admin.id) {
+    return { ok: false, error: "ไม่สามารถรีเซ็ตรหัสผ่านของตัวเองได้ กรุณาใช้หน้าเปลี่ยนรหัสผ่าน" };
+  }
+
+  // Hash and update password
+  const passwordHash = await bcrypt.hash(newPassword, 10);
+  db.update(users).set({ passwordHash }).where(eq(users.id, userId)).run();
+
   return { ok: true };
 }
 

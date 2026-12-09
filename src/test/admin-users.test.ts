@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { approveProject, rejectProject } from "@/lib/actions/admin";
 import {
+  adminResetPassword,
   getStats,
   listUsers,
   suspendUser,
@@ -231,5 +232,77 @@ describe("getStats", () => {
     await expect(getStats()).rejects.toThrow("กรุณาเข้าสู่ระบบ");
     await register(STUDENT);
     await expect(getStats()).rejects.toThrow("เฉพาะผู้ดูแลระบบเท่านั้น");
+  });
+});
+
+describe("adminResetPassword", () => {
+  it("resets a user's password and allows login with the new password", async () => {
+    await register(STUDENT);
+    const studentId = userIdByEmail(STUDENT.email);
+    await loginAdmin();
+
+    const result = await adminResetPassword(studentId, "newpassword123");
+    expect(result).toEqual({ ok: true });
+
+    // Old password no longer works
+    await logout();
+    expect((await login(STUDENT)).ok).toBe(false);
+
+    // New password works
+    expect(await login({ email: STUDENT.email, password: "newpassword123" })).toEqual({ ok: true });
+    expect(await me()).toMatchObject({ email: STUDENT.email });
+  });
+
+  it("rejects short passwords", async () => {
+    await register(STUDENT);
+    const studentId = userIdByEmail(STUDENT.email);
+    await loginAdmin();
+
+    const result = await adminResetPassword(studentId, "short");
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toBe("รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร");
+    }
+
+    // Old password still works
+    await logout();
+    expect(await login(STUDENT)).toEqual({ ok: true });
+  });
+
+  it("prevents admin from resetting their own password", async () => {
+    await loginAdmin();
+    const adminId = userIdByEmail(ADMIN.email);
+
+    const result = await adminResetPassword(adminId, "newpassword123");
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toBe("ไม่สามารถรีเซ็ตรหัสผ่านของตัวเองได้ กรุณาใช้หน้าเปลี่ยนรหัสผ่าน");
+    }
+  });
+
+  it("rejects non-existent users", async () => {
+    await loginAdmin();
+    const result = await adminResetPassword(99999, "newpassword123");
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toBe("ไม่พบผู้ใช้");
+    }
+  });
+
+  it("rejects guests and students", async () => {
+    await register(STUDENT);
+    const studentId = userIdByEmail(STUDENT.email);
+
+    await logout();
+    expect(await adminResetPassword(studentId, "newpassword123")).toEqual({
+      ok: false,
+      error: "กรุณาเข้าสู่ระบบ",
+    });
+
+    await register({ email: "student2@example.com", password: "password123" });
+    expect(await adminResetPassword(studentId, "newpassword123")).toEqual({
+      ok: false,
+      error: "เฉพาะผู้ดูแลระบบเท่านั้น",
+    });
   });
 });
