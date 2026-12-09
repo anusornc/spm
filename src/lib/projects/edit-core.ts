@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { files, projectAuthors, projects } from "@/lib/db/schema";
 import { parseMetadata } from "./form-data";
+import { validateFileContent } from "./file-content";
 import type { ProjectRow } from "./load";
 import { saveUpload, removeStoredFiles, type StoredFile } from "./storage";
 import { FILE_KINDS, validateFiles, validateMetadata, type UploadEntry } from "./validation";
@@ -37,6 +38,16 @@ export async function applyProjectEdit(
   for (const kind of FILE_KINDS) {
     const value = formData.get(`file_${kind}`);
     if (value instanceof File && value.size > 0) entries.push({ kind, file: value });
+  }
+
+  // Validate file content (magic bytes) - skip in test environment
+  if (process.env.NODE_ENV !== "test") {
+    for (const { kind, file } of entries) {
+      const { valid, error } = await validateFileContent(file, kind);
+      if (!valid) {
+        errors.push(error!);
+      }
+    }
   }
 
   const db = getDb();

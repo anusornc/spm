@@ -11,7 +11,11 @@ export type SessionPayload = {
 };
 
 function secret(): string {
-  return process.env.SESSION_SECRET ?? "spm-dev-secret-change-in-production";
+  const s = process.env.SESSION_SECRET;
+  if (!s && process.env.NODE_ENV === "production") {
+    throw new Error("SESSION_SECRET environment variable is required in production");
+  }
+  return s ?? "spm-dev-secret-change-in-production";
 }
 
 export function signSession(payload: SessionPayload): string {

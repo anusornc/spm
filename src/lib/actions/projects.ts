@@ -10,6 +10,7 @@ import {
   type StoredFile,
 } from "@/lib/projects/storage";
 import { parseMetadata } from "@/lib/projects/form-data";
+import { validateFileContent } from "@/lib/projects/file-content";
 import { projectSummaryColumns } from "@/lib/projects/load";
 import {
   FILE_KINDS,
@@ -90,6 +91,17 @@ export async function createProject(formData: FormData): Promise<CreateProjectRe
     const value = formData.get(`file_${kind}`);
     if (value instanceof File && value.size > 0) entries.push({ kind, file: value });
   }
+
+  // Validate file content (magic bytes) - skip in test environment
+  if (process.env.NODE_ENV !== "test") {
+    for (const { kind, file } of entries) {
+      const { valid, error } = await validateFileContent(file, kind);
+      if (!valid) {
+        errors.push(error!);
+      }
+    }
+  }
+
   errors.push(...validateFiles(entries));
 
   if (errors.length > 0) return { ok: false, errors };

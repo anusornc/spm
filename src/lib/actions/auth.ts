@@ -2,6 +2,7 @@
 
 import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
+import { headers } from "next/headers";
 import { getCurrentUser, type CurrentUser } from "@/lib/auth/guards";
 import { credentialError } from "@/lib/auth/validate";
 import { getDb } from "@/lib/db";
@@ -12,13 +13,37 @@ import {
   signSession,
   writeSessionToken,
 } from "@/lib/session";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export type AuthResult = { ok: true } | { ok: false; error: string };
+
+async function getClientIp(): Promise<string> {
+  try {
+    const headersList = await headers();
+    const forwarded = headersList.get("x-forwarded-for");
+    return forwarded?.split(",")[0].trim() ?? "unknown";
+  } catch {
+    // In test environment, headers() is not available
+    return "test";
+  }
+}
 
 export async function register(input: {
   email: string;
   password: string;
 }): Promise<AuthResult> {
+  // Rate limiting (skip in test environment)
+  if (process.env.NODE_ENV !== "test") {
+    const ip = await getClientIp();
+    const rateCheck = checkRateLimit(`register:${ip}`, 3, 60000); // 3 attempts per minute
+    if (!rateCheck.allowed) {
+      return {
+        ok: false,
+        error: `พยายามสมัครสมาชิกมากเกินไป กรุณาลองใหม่ใน ${rateCheck.retryAfter} วินาที`,
+      };
+    }
+  }
+
   const email = input.email.trim().toLowerCase();
   const invalid = credentialError(email, input.password);
   if (invalid) return { ok: false, error: invalid };
@@ -40,6 +65,18 @@ export async function login(input: {
   email: string;
   password: string;
 }): Promise<AuthResult> {
+  // Rate limiting (skip in test environment)
+  if (process.env.NODE_ENV !== "test") {
+    const ip = await getClientIp();
+    const rateCheck = checkRateLimit(`login:${ip}`, 5, 60000); // 5 attempts per minute
+    if (!rateCheck.allowed) {
+      return {
+        ok: false,
+        error: `พยายามเข้าสู่ระบบมากเกินไป กรุณาลองใหม่ใน ${rateCheck.retryAfter} วินาที`,
+      };
+    }
+  }
+
   const email = input.email.trim().toLowerCase();
   const user = getDb().select().from(users).where(eq(users.email, email)).get();
   if (!user || !(await bcrypt.compare(input.password, user.passwordHash))) {

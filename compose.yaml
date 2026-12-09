@@ -4,10 +4,8 @@ services:
     ports:
       - "3000:3000"
     environment:
-      # Ticket 02 signs session cookies with this value. The default is for
-      # local development only — set a real secret in production:
-      #   SESSION_SECRET=$(openssl rand -hex 32) docker compose up -d
-      SESSION_SECRET: ${SESSION_SECRET:-dev-only-secret-change-me}
+      # Session secret — MUST be set in production (generate with: openssl rand -hex 32)
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET environment variable is required}
       # DATABASE_PATH / UPLOADS_DIR intentionally unset: the app defaults to
       # <cwd>/data/spm.db and <cwd>/uploads, which are the volume mounts below.
     volumes:
