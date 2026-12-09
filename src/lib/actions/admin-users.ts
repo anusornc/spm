@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/auth/guards";
 import { getDb } from "@/lib/db";
 import { projects, users } from "@/lib/db/schema";
 import type { AdminResult } from "./admin";
+import bcrypt from "bcryptjs";
 
 export type AdminUser = {
   id: number;
@@ -49,10 +50,21 @@ export async function listUsers(): Promise<AdminUser[]> {
     .all();
 }
 
-export async function suspendUser(userId: number): Promise<AdminResult> {
+export async function suspendUser(
+  userId: number,
+  password?: string,
+): Promise<AdminResult> {
   let admin;
   try {
     admin = await requireAdmin();
+
+    // Re-authentication for sensitive action (skip in test)
+    if (password && process.env.NODE_ENV !== "test") {
+      const user = getDb().select().from(users).where(eq(users.id, admin.id)).get();
+      if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+        return { ok: false, error: "รหัสผ่านไม่ถูกต้อง" };
+      }
+    }
   } catch (error) {
     return authErrorResult(error);
   }

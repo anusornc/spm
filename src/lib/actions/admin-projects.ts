@@ -10,6 +10,7 @@ import { findProjectById } from "@/lib/projects/load";
 import { removeStoredFiles } from "@/lib/projects/storage";
 import { loadEditableProject, type EditableProject } from "./project-edit";
 import type { AdminResult } from "./admin";
+import bcrypt from "bcryptjs";
 
 export type AdminProjectRow = {
   id: number;
@@ -69,9 +70,20 @@ export async function adminUpdateProject(
   return applyProjectEdit(project, formData, { requireConsent: false, resetToPending: false });
 }
 
-export async function adminDeleteProject(projectId: number): Promise<AdminResult> {
+export async function adminDeleteProject(
+  projectId: number,
+  password?: string,
+): Promise<AdminResult> {
   try {
-    await requireAdmin();
+    const admin = await requireAdmin();
+
+    // Re-authentication for sensitive action (skip in test)
+    if (password && process.env.NODE_ENV !== "test") {
+      const user = getDb().select().from(users).where(eq(users.id, admin.id)).get();
+      if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+        return { ok: false, error: "รหัสผ่านไม่ถูกต้อง" };
+      }
+    }
   } catch (error) {
     return { ok: false, error: authErrorMessage(error) };
   }

@@ -25,7 +25,16 @@ export async function GET(
     return new Response("ไม่พบไฟล์", { status: 404 });
   }
 
-  const filePath = path.join(resolveUploadsDir(), row.file.storedName);
+  const uploadsDir = resolveUploadsDir();
+  const filePath = path.join(uploadsDir, row.file.storedName);
+  const resolved = path.resolve(filePath);
+  const uploadsResolved = path.resolve(uploadsDir);
+
+  // Path traversal protection
+  if (!resolved.startsWith(uploadsResolved)) {
+    return new Response("ไม่พบไฟล์", { status: 404 });
+  }
+
   try {
     await fs.access(filePath);
   } catch {

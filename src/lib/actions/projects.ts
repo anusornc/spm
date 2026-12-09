@@ -12,6 +12,7 @@ import {
 import { parseMetadata } from "@/lib/projects/form-data";
 import { validateFileContent } from "@/lib/projects/file-content";
 import { projectSummaryColumns } from "@/lib/projects/load";
+import { getUserQuota, checkQuota } from "@/lib/quota";
 import {
   FILE_KINDS,
   validateFiles,
@@ -90,6 +91,14 @@ export async function createProject(formData: FormData): Promise<CreateProjectRe
   for (const kind of FILE_KINDS) {
     const value = formData.get(`file_${kind}`);
     if (value instanceof File && value.size > 0) entries.push({ kind, file: value });
+  }
+
+  // Check quota
+  const quota = await getUserQuota(owner.id);
+  const totalNewSize = entries.reduce((sum, e) => sum + e.file.size, 0);
+  const quotaCheck = checkQuota(quota, entries.length, totalNewSize);
+  if (!quotaCheck.allowed) {
+    return { ok: false, errors: [quotaCheck.error!] };
   }
 
   // Validate file content (magic bytes) - skip in test environment
