@@ -28,6 +28,8 @@ export type ProjectSummary = {
   semester: number;
   major: "CS" | "IT";
   downloadCount: number;
+  viewCount: number;
+  starCount: number;
   createdAt: number;
 };
 
@@ -37,6 +39,8 @@ export type MyProject = {
   status: "pending" | "approved" | "rejected";
   rejectionReason: string | null;
   downloadCount: number;
+  viewCount: number;
+  starCount: number;
   createdAt: number;
 };
 
@@ -63,6 +67,8 @@ export async function listMyProjects(): Promise<MyProject[]> {
       status: projects.status,
       rejectionReason: projects.rejectionReason,
       downloadCount: projects.downloadCount,
+      viewCount: projects.viewCount,
+      starCount: projects.starCount,
       createdAt: projects.createdAt,
     })
     .from(projects)
@@ -135,6 +141,7 @@ export async function createProject(formData: FormData): Promise<CreateProjectRe
           semester: meta.semester,
           major,
           advisor: meta.advisor,
+          githubUrl: meta.githubUrl,
           status: "pending",
           consentAt: Date.now(),
         })

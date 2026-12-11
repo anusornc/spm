@@ -23,11 +23,14 @@ export const projects = sqliteTable("projects", {
   semester: integer("semester").notNull(),
   major: text("major", { enum: ["CS", "IT"] }).notNull(),
   advisor: text("advisor"),
+  githubUrl: text("github_url"),
   status: text("status", { enum: ["pending", "approved", "rejected"] })
     .notNull()
     .default("pending"),
   rejectionReason: text("rejection_reason"),
   downloadCount: integer("download_count").notNull().default(0),
+  viewCount: integer("view_count").notNull().default(0),
+  starCount: integer("star_count").notNull().default(0),
   consentAt: integer("consent_at"),
   createdAt: integer("created_at").notNull().default(sql`(unixepoch() * 1000)`),
   updatedAt: integer("updated_at").notNull().default(sql`(unixepoch() * 1000)`),
@@ -52,5 +55,16 @@ export const files = sqliteTable("files", {
   storedName: text("stored_name").notNull().unique(),
   size: integer("size").notNull(),
   mime: text("mime").notNull(),
+  createdAt: integer("created_at").notNull().default(sql`(unixepoch() * 1000)`),
+});
+
+export const projectStars = sqliteTable("project_stars", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  projectId: integer("project_id")
+    .notNull()
+    .references(() => projects.id, { onDelete: "cascade" }),
   createdAt: integer("created_at").notNull().default(sql`(unixepoch() * 1000)`),
 });

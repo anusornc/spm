@@ -56,5 +56,7 @@ export const projectSummaryColumns = {
   semester: projects.semester,
   major: projects.major,
   downloadCount: projects.downloadCount,
+  viewCount: projects.viewCount,
+  starCount: projects.starCount,
   createdAt: projects.createdAt,
 };

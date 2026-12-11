@@ -11,6 +11,7 @@ export type MetadataDefaults = {
   semester?: number;
   major?: string;
   advisor?: string | null;
+  githubUrl?: string | null;
 };
 
 export function MetadataFields({ defaults = {} }: { defaults?: MetadataDefaults }) {
@@ -75,6 +76,17 @@ export function MetadataFields({ defaults = {} }: { defaults?: MetadataDefaults 
       <label className="field-label">
         อาจารย์ที่ปรึกษา
         <input name="advisor" defaultValue={defaults.advisor ?? ""} className="input" />
+      </label>
+      <label className="field-label">
+        ลิงก์ GitHub (ถ้ามี)
+        <span className="hint">แปะลิงก์ repository ของโค้ดแหล่งที่มา (github.com เท่านั้น)</span>
+        <input
+          name="githubUrl"
+          type="url"
+          placeholder="https://github.com/username/repo"
+          defaultValue={defaults.githubUrl ?? ""}
+          className="input"
+        />
       </label>
     </>
   );

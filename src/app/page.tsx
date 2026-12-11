@@ -1,11 +1,16 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { listApprovedProjects } from "@/lib/actions/projects";
-import { getPublicStats, listPopularProjects } from "@/lib/actions/public";
+import {
+  getPublicStats,
+  listMostStarredProjects,
+  listMostViewedProjects,
+  listPopularProjects,
+} from "@/lib/actions/public";
 import type { ProjectSummary } from "@/lib/actions/projects";
 import { SearchProjects } from "./search-projects";
 import { ProjectCard } from "@/components/project-card";
-import { DownloadIcon, FolderIcon, SparklesIcon } from "@/components/icons";
+import { DownloadIcon, EyeIcon, FolderIcon, SparklesIcon, StarIcon } from "@/components/icons";
 
 const numberFormatter = new Intl.NumberFormat("th-TH");
 
@@ -32,6 +37,18 @@ async function PopularProjects() {
   await connection();
   const projects = await listPopularProjects();
   return <ProjectGrid projects={projects} emptyText="ยังไม่มีโครงงานยอดนิยม" />;
+}
+
+async function MostViewedProjects() {
+  await connection();
+  const projects = await listMostViewedProjects();
+  return <ProjectGrid projects={projects} emptyText="ยังไม่มีโครงงานที่ถูกดู" />;
+}
+
+async function MostStarredProjects() {
+  await connection();
+  const projects = await listMostStarredProjects();
+  return <ProjectGrid projects={projects} emptyText="ยังไม่มีโครงงานที่ได้ดาว" />;
 }
 
 async function HeroStats() {
@@ -100,9 +117,32 @@ export default function Home() {
         </section>
 
         <section className="mt-14">
-          <h2 className="text-2xl font-bold">โครงงานยอดนิยม</h2>
+          <h2 className="flex items-center gap-2 text-2xl font-bold">
+            <DownloadIcon className="size-6 text-brand" />
+            โครงงานยอดนิยม
+          </h2>
           <Suspense fallback={<p className="mt-4 text-muted">กำลังโหลด…</p>}>
             <PopularProjects />
+          </Suspense>
+        </section>
+
+        <section className="mt-14">
+          <h2 className="flex items-center gap-2 text-2xl font-bold">
+            <EyeIcon className="size-6 text-brand" />
+            โครงงานที่ถูกดูมากที่สุด
+          </h2>
+          <Suspense fallback={<p className="mt-4 text-muted">กำลังโหลด…</p>}>
+            <MostViewedProjects />
+          </Suspense>
+        </section>
+
+        <section className="mt-14">
+          <h2 className="flex items-center gap-2 text-2xl font-bold">
+            <StarIcon className="size-6 text-brand" />
+            โครงงานที่ได้ดาวมากที่สุด
+          </h2>
+          <Suspense fallback={<p className="mt-4 text-muted">กำลังโหลด…</p>}>
+            <MostStarredProjects />
           </Suspense>
         </section>
       </div>

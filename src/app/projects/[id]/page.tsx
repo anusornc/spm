@@ -4,13 +4,17 @@ import { notFound } from "next/navigation";
 import { getProjectDetail } from "@/lib/actions/public";
 import { getCurrentUser } from "@/lib/auth/guards";
 import { fileKindLabel } from "@/lib/labels";
+import { incrementViewCount, hasStarred } from "@/lib/actions/engagement";
 import {
   ArchiveIcon,
   DownloadIcon,
+  EyeIcon,
   FileTextIcon,
+  GitHubIcon,
   PresentationIcon,
   VideoIcon,
 } from "@/components/icons";
+import { StarButton } from "@/components/star-button";
 
 export const instant = false;
 
@@ -32,6 +36,12 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
   const viewer = await getCurrentUser();
   const inline = (kind: string) => kind === "thesis" || kind === "manual";
 
+  // Increment view count
+  await incrementViewCount(projectId);
+
+  // Check if current user has starred
+  const userHasStarred = await hasStarred(projectId);
+
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -51,6 +61,10 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
           ปีการศึกษา {project.academicYear}/{project.semester}
         </span>
         <span className="chip">
+          <EyeIcon className="size-3.5" />
+          {project.viewCount + 1} ครั้ง
+        </span>
+        <span className="chip">
           <DownloadIcon className="size-3.5" />
           {project.downloadCount} ครั้ง
         </span>
@@ -59,6 +73,25 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
         {project.titleTh}
       </h1>
       {project.titleEn && <p className="mt-2 text-lg text-muted">{project.titleEn}</p>}
+
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <StarButton
+          projectId={project.id}
+          initialStarCount={project.starCount}
+          initialHasStarred={userHasStarred}
+        />
+        {project.githubUrl && (
+          <a
+            href={project.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-secondary"
+          >
+            <GitHubIcon className="size-4" />
+            ดูโค้ดบน GitHub
+          </a>
+        )}
+      </div>
 
       <div className="card mt-7 p-5 sm:p-6">
         <dl className="grid gap-4 text-sm sm:grid-cols-2">

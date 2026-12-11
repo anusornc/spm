@@ -16,7 +16,10 @@ export type ProjectDetail = {
   semester: number;
   major: "CS" | "IT";
   advisor: string | null;
+  githubUrl: string | null;
   downloadCount: number;
+  viewCount: number;
+  starCount: number;
   createdAt: number;
   authors: string[];
   files: { id: number; kind: string; originalName: string; size: number; mime: string }[];
@@ -41,7 +44,10 @@ export async function getProjectDetail(projectId: number): Promise<ProjectDetail
     semester: project.semester,
     major: project.major,
     advisor: project.advisor,
+    githubUrl: project.githubUrl,
     downloadCount: project.downloadCount,
+    viewCount: project.viewCount,
+    starCount: project.starCount,
     createdAt: project.createdAt,
     authors: loadAuthorNames(project.id),
     files: loadPublicFiles(project.id),
@@ -69,6 +75,26 @@ export async function listPopularProjects(limit = 12): Promise<ProjectSummary[]>
     .from(projects)
     .where(eq(projects.status, "approved"))
     .orderBy(desc(projects.downloadCount), desc(projects.createdAt), desc(projects.id))
+    .limit(limit)
+    .all();
+}
+
+export async function listMostViewedProjects(limit = 12): Promise<ProjectSummary[]> {
+  return getDb()
+    .select(projectSummaryColumns)
+    .from(projects)
+    .where(eq(projects.status, "approved"))
+    .orderBy(desc(projects.viewCount), desc(projects.createdAt), desc(projects.id))
+    .limit(limit)
+    .all();
+}
+
+export async function listMostStarredProjects(limit = 12): Promise<ProjectSummary[]> {
+  return getDb()
+    .select(projectSummaryColumns)
+    .from(projects)
+    .where(eq(projects.status, "approved"))
+    .orderBy(desc(projects.starCount), desc(projects.createdAt), desc(projects.id))
     .limit(limit)
     .all();
 }

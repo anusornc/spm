@@ -22,6 +22,7 @@ export type EditableProject = {
   semester: number;
   major: "CS" | "IT";
   advisor: string | null;
+  githubUrl: string | null;
   status: "pending" | "approved" | "rejected";
   rejectionReason: string | null;
   authors: string[];
@@ -42,6 +43,7 @@ export async function loadEditableProject(project: ProjectRow): Promise<Editable
     semester: project.semester,
     major: project.major,
     advisor: project.advisor,
+    githubUrl: project.githubUrl,
     status: project.status,
     rejectionReason: project.rejectionReason,
     authors: loadAuthorNames(project.id),

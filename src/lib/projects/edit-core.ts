@@ -88,6 +88,7 @@ export async function applyProjectEdit(
           semester: meta.semester,
           major,
           advisor: meta.advisor,
+          githubUrl: meta.githubUrl,
           updatedAt: now,
           ...(policy.resetToPending
             ? { status: "pending" as const, rejectionReason: null, consentAt: now }

@@ -15,6 +15,7 @@ export function parseMetadata(formData: FormData): ProjectMetadata {
     semester: Number.parseInt(getString(formData, "semester"), 10),
     major: getString(formData, "major"),
     advisor: getString(formData, "advisor") || null,
+    githubUrl: getString(formData, "githubUrl") || null,
     authors: formData
       .getAll("authors")
       .filter((a): a is string => typeof a === "string")

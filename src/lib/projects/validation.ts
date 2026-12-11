@@ -40,6 +40,7 @@ export type ProjectMetadata = {
   semester: number;
   major: string;
   advisor: string | null;
+  githubUrl: string | null;
   authors: string[];
 };
 
@@ -54,6 +55,19 @@ export function validateMetadata(meta: ProjectMetadata): string[] {
   if (meta.major !== "CS" && meta.major !== "IT") errors.push("สาขาต้องเป็น CS หรือ IT");
   if (!meta.abstract) errors.push("กรุณากรอกบทคัดย่อ");
   if (!meta.keywords) errors.push("กรุณากรอก keywords");
+
+  // Validate GitHub URL if provided
+  if (meta.githubUrl) {
+    try {
+      const url = new URL(meta.githubUrl);
+      if (url.hostname !== "github.com") {
+        errors.push("ลิงก์ GitHub ต้องเป็น github.com เท่านั้น");
+      }
+    } catch {
+      errors.push("รูปแบบลิงก์ GitHub ไม่ถูกต้อง");
+    }
+  }
+
   return errors;
 }
 
