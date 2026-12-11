@@ -13,7 +13,6 @@ import { parseMetadata } from "@/lib/projects/form-data";
 import { validateFileContent } from "@/lib/projects/file-content";
 import { projectSummaryColumns } from "@/lib/projects/load";
 import { getUserQuota, checkQuota } from "@/lib/quota";
-import { downloadGitHubRepo } from "@/lib/github";
 import {
   FILE_KINDS,
   validateFiles,
@@ -165,25 +164,6 @@ export async function createProject(formData: FormData): Promise<CreateProjectRe
       }
       return project.id;
     });
-
-    // Download GitHub repo if URL provided (skip in test environment)
-    if (meta.githubUrl && process.env.NODE_ENV !== "test") {
-      const githubFile = await downloadGitHubRepo(meta.githubUrl, projectId);
-      if (githubFile) {
-        getDb()
-          .insert(files)
-          .values({
-            projectId,
-            kind: "source",
-            originalName: githubFile.originalName,
-            storedName: githubFile.storedName,
-            size: githubFile.size,
-            mime: "application/zip",
-          })
-          .run();
-      }
-    }
-
     return { ok: true, projectId };
   } catch {
     await removeStoredFiles(stored.map((file) => file.storedName));

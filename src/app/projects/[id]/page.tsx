@@ -115,44 +115,33 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
       <section className="mt-9">
         <h2 className="text-xl font-semibold">ไฟล์เอกสาร</h2>
         <ul className="mt-3 flex flex-col gap-2.5">
-          {project.files.map((file) => {
-            const isFromGitHub =
-              file.kind === "source" && file.originalName.endsWith(".zip") && project.githubUrl;
-            return (
-              <li
-                key={file.id}
-                className="card card-hover flex flex-wrap items-center justify-between gap-3 p-4"
-              >
-                <span className="flex items-center gap-3 text-sm">
-                  <span className="icon-tile">
-                    <FileIcon kind={file.kind} />
-                  </span>
-                  <span>
-                    <span className="block font-medium">
-                      {fileKindLabel(file.kind)}
-                      {isFromGitHub && (
-                        <span className="ml-2 rounded-full bg-brand/10 px-2 py-0.5 text-xs font-normal text-brand">
-                          จาก GitHub
-                        </span>
-                      )}
-                    </span>
-                    <span className="text-muted">
-                      {file.originalName} · {(file.size / (1024 * 1024)).toFixed(2)} MB
-                    </span>
+          {project.files.map((file) => (
+            <li
+              key={file.id}
+              className="card card-hover flex flex-wrap items-center justify-between gap-3 p-4"
+            >
+              <span className="flex items-center gap-3 text-sm">
+                <span className="icon-tile">
+                  <FileIcon kind={file.kind} />
+                </span>
+                <span>
+                  <span className="block font-medium">{fileKindLabel(file.kind)}</span>
+                  <span className="text-muted">
+                    {file.originalName} · {(file.size / (1024 * 1024)).toFixed(2)} MB
                   </span>
                 </span>
-                <a
-                  href={`/api/download/${file.id}`}
-                  target={inline(file.kind) ? "_blank" : undefined}
-                  rel="noopener"
-                  className="btn btn-primary"
-                >
-                  <DownloadIcon className="size-4" />
-                  {inline(file.kind) ? "เปิดอ่าน" : "ดาวน์โหลด"}
-                </a>
-              </li>
-            );
-          })}
+              </span>
+              <a
+                href={`/api/download/${file.id}`}
+                target={inline(file.kind) ? "_blank" : undefined}
+                rel="noopener"
+                className="btn btn-primary"
+              >
+                <DownloadIcon className="size-4" />
+                {inline(file.kind) ? "เปิดอ่าน" : "ดาวน์โหลด"}
+              </a>
+            </li>
+          ))}
         </ul>
       </section>
     </main>
